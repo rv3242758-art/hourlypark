@@ -317,6 +317,7 @@
 
     <a href="https://wa.me" target="_blank" class="whatsapp-float">WhatsApp Chat: 7048967651</a>
 
+        
     <script>
         const ADMIN_PASS = "7048";
         const MERCHANT_UPI = "7048967651@sbi";
@@ -381,11 +382,11 @@
         }
 
         function applySiteSettings() {
-            document.getElementById('frontAdminName').innerText = siteSettings.adminName;
-            document.getElementById('frontOfficeAddr').innerText = siteSettings.officeAddr;
+            if (document.getElementById('frontAdminName')) document.getElementById('frontAdminName').innerText = siteSettings.adminName;
+            if (document.getElementById('frontOfficeAddr')) document.getElementById('frontOfficeAddr').innerText = siteSettings.officeAddr;
             if (siteSettings.logo) {
                 document.getElementById('navLogoBox').innerHTML = `<img src="${siteSettings.logo}" alt="Logo">`;
-                document.getElementById('heroLogoBox').innerHTML = `<img src="${siteSettings.logo}" alt="Logo">`;
+                if (document.getElementById('heroLogoBox')) document.getElementById('heroLogoBox').innerHTML = `<img src="${siteSettings.logo}" alt="Logo">`;
             }
         }
 
@@ -463,7 +464,47 @@
                 ? activeList
                 : activeList.filter(s => s.area.toLowerCase().includes(q) || s.title.toLowerCase().includes(q));
 
-            document.getElementById('customerSpotsGrid').innerHTML = list.map(s => `
-                <div class="card">
-                    <div>
-                        <span class="badge badge-in">Verified</span>
+            document.getElementById('customerSpotsGrid').innerHTML = list.map(s =>
+                '<div class="card"><div>' +
+                '<span class="badge badge-in">Verified</span>' +
+                '<span class="badge badge-time">Time: ' + (s.startTime || '08:00 AM') + ' - ' + (s.endTime || '10:00 PM') + '</span>' +
+                '<h4 style="margin-top:6px;">' + s.title + '</h4>' +
+                '<div class="info-box">' +
+                '<p><strong>Address:</strong> ' + s.area + '</p>' +
+                '<p><strong>Available Time:</strong> ' + (s.startTime || '08:00 AM') + ' se ' + (s.endTime || '10:00 PM') + ' tak</p>' +
+                '<p><strong>Vehicle:</strong> ' + s.type + '</p>' +
+                '<p><strong>Rate:</strong> ₹' + s.price + '/hr | <strong>Slots:</strong> ' + s.slots + '</p>' +
+                '</div></div>' +
+                '<div style="display:flex; gap:8px;">' +
+                '<a href="' + s.map + '" target="_blank" class="btn btn-green btn-sm">Navigate</a>' +
+                '<button class="btn btn-sm" ' + (s.slots <= 0 ? 'disabled' : '') + ' onclick="openBook(' + s.id + ')">Book Slot</button>' +
+                '</div></div>'
+            ).join('') || '<p>Koi parking available nahi hai.</p>';
+        }
+
+        function openBook(id) {
+            if (!customerUser) return checkCustomerAuth();
+            activeSpot = spots.find(s => s.id === id);
+            document.getElementById('bTitle').innerText = activeSpot.title;
+            document.getElementById('bArea').innerText = activeSpot.area + ' • ₹' + activeSpot.price + '/hr';
+            document.getElementById('bAvailTime').innerText = 'Available Timing: ' + (activeSpot.startTime || '08:00 AM') + ' - ' + (activeSpot.endTime || '10:00 PM');
+            calcBill();
+            document.getElementById('bookModal').style.display = 'flex';
+        }
+
+        function calcBill() {
+            const hrs = parseInt(document.getElementById('bHours').value) || 1;
+            const total = activeSpot.price * hrs;
+            document.getElementById('bTotalText').innerText = 'Total Payable: ₹' + total;
+            document.getElementById('upiPayLink').href = 'upi://pay?pa=' + MERCHANT_UPI + '&pn=HourlyPark&am=' + total + '&cu=INR';
+        }
+
+        function confirmBooking() {
+            const vehicle = document.getElementById('bVehicle').value.trim().toUpperCase();
+            const hrs = parseInt(document.getElementById('bHours').value) || 1;
+            const txn = document.getElementById('bTxn').value.trim();
+            if (!vehicle || !txn) return alert("Gaadi ka number aur UPI Ref ID bharein!");
+
+            activeSpot.slots -= 1;
+            localStorage.setItem('hp_all_spots', JSON.stringify(spots));
+
