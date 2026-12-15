@@ -3,85 +3,467 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
-    <meta name="referrer" content="no-referrer">
     <title>Hourly Park - Smart & Secure P2P Parking</title>
     <style>
         :root { --primary: #2563eb; --primary-dark: #1d4ed8; --secondary: #0f172a; --accent: #10b981; --bg: #f8fafc; --card-bg: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text-main); padding-bottom: 75px; line-height: 1.5; }
-        nav { background: rgba(15, 23, 42, 0.96); color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 900; box-shadow: 0 4px 15px rgba(0,0,0,0.12); }
+        body { background-color: var(--bg); color: var(--text-main); padding-bottom: 85px; line-height: 1.5; }
+        nav { background: #0f172a; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 900; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
         .brand-box { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-        .brand-logo-img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 2px solid #38bdf8; background: white; }
-        .brand-title-wrap h1 { font-size: 20px; font-weight: 800; color: #38bdf8; }
-        .brand-title-wrap span { font-size: 11px; color: #94a3b8; display: block; margin-top: -2px; }
-        .nav-right { display: flex; align-items: center; gap: 8px; }
-        .nav-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
-        .nav-btn:hover { background: var(--primary); color: white; }
-        .admin-corner-btn { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .admin-corner-btn:hover { background: #ef4444; color: white; }
-        .whatsapp-float { position: fixed; bottom: 18px; right: 18px; background: linear-gradient(135deg, #25d366, #128c7e); color: white; padding: 11px 18px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 13px; box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35); z-index: 999; display: flex; align-items: center; gap: 6px; }
-        .banner-alert { display: none; padding: 10px 18px; text-align: center; font-weight: 600; border-bottom: 2px solid; font-size: 13px; }
-        #reminderBanner { background-color: #fef08a; color: #854d0e; border-color: #eab308; }
-        #lateReminderBanner { background-color: #fee2e2; color: #991b1b; border-color: #ef4444; }
-        .container { max-width: 1150px; margin: 22px auto; padding: 0 16px; }
+        .brand-logo-wrap { width: 42px; height: 42px; border-radius: 10px; background: #38bdf8; color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; overflow: hidden; border: 2px solid white; }
+        .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .brand-title h1 { font-size: 20px; font-weight: 800; color: #38bdf8; }
+        .brand-title span { font-size: 11px; color: #94a3b8; display: block; margin-top: -3px; }
+        .nav-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-btn { background: rgba(255,255,255,0.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .nav-btn:hover, .nav-btn.active-tab { background: var(--primary); color: white; }
+        .admin-corner-btn { background: #ef4444; color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .container { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
         .section { display: none; }
         .section.active { display: block; }
-        .landing-hero { text-align: center; padding: 12px 6px; }
-        .security-pill { display: inline-flex; align-items: center; gap: 6px; background: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 12px; border: 1px solid #86efac; }
-        .landing-hero h2 { font-size: 28px; font-weight: 800; color: var(--secondary); margin-bottom: 6px; }
-        .landing-hero p.subtitle { color: var(--text-muted); font-size: 15px; max-width: 580px; margin: 0 auto 24px auto; }
-        .role-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; max-width: 780px; margin: 0 auto; }
-        .role-card { background: var(--card-bg); padding: 26px; border-radius: 14px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); cursor: pointer; border: 1px solid var(--border); border-top: 5px solid var(--primary); }
-        .role-card.host-card { border-top-color: var(--accent); }
-        .front-bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 960px; margin: 30px auto 10px auto; text-align: left; }
-        .complaint-box, .terms-box { background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); border: 1px solid var(--border); }
-        .complaint-box { border-left: 5px solid #f59e0b; }
-        .terms-box { border-left: 5px solid var(--secondary); display: flex; flex-direction: column; justify-content: space-between; }
-        .terms-list { font-size: 13px; color: #475569; padding-left: 18px; line-height: 1.6; margin: 10px 0; }
-        .login-box { max-width: 450px; margin: 18px auto; background: white; padding: 24px; border-radius: 12px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07); border: 1px solid var(--border); }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 13px; color: #334155; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; }
-        .btn { width: 100%; padding: 10px 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+        .hero-box { text-align: center; padding: 20px 10px; }
+        .hero-logo-big { width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #0f172a, #2563eb); color: #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; margin: 0 auto 14px auto; overflow: hidden; border: 3px solid white; }
+        .hero-logo-big img { width: 100%; height: 100%; object-fit: cover; }
+        .trust-pill { display: inline-block; background: #dcfce7; color: #166534; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 12px; border: 1px solid #86efac; }
+        .hero-box h2 { font-size: 28px; font-weight: 800; color: var(--secondary); margin-bottom: 8px; }
+        .hero-box p { color: var(--text-muted); max-width: 600px; margin: 0 auto 24px auto; font-size: 15px; }
+        .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 820px; margin: 0 auto 28px auto; }
+        .role-card { background: white; padding: 26px; border-radius: 16px; box-shadow: 0 8px 22px rgba(15,23,42,0.06); border: 1px solid var(--border); border-top: 6px solid var(--primary); text-align: center; cursor: pointer; }
+        .role-card.host { border-top-color: var(--accent); }
+        .info-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 20px; text-align: left; }
+        .front-card, .panel-box { background: white; padding: 20px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(15,23,42,0.04); margin-bottom: 20px; }
+        .front-card h3 { font-size: 16px; margin-bottom: 10px; color: var(--secondary); }
+        .front-card ul { padding-left: 18px; font-size: 13px; color: #475569; line-height: 1.6; }
+        .login-card { max-width: 420px; margin: 20px auto; background: white; padding: 24px; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); border: 1px solid var(--border); }
+        .otp-alert { background: #fef9c3; border: 1.5px dashed #eab308; color: #854d0e; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: center; margin: 10px 0; display: none; }
+        .btn { width: 100%; padding: 11px 16px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; text-align: center; text-decoration: none; display: inline-block; }
+        .btn-green { background: var(--accent); }
+        .btn-warn { background: #f59e0b; }
+        .btn-red { background: #ef4444; }
         .btn-paytm { background: #00baf2; color: #002970; }
-        .btn-map { background: var(--accent); }
-        .btn-warn { background: #f59e0b; color: #fff; }
-        .btn-danger { background: #ef4444; }
         .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; }
         .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-        .search-section { background: white; padding: 18px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); border: 1px solid var(--border); }
-        .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
-        .search-row input { flex: 1; min-width: 200px; padding: 10px 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-        .area-chip { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: 600; margin-top: 8px; margin-right: 5px; }
-        .area-summary-banner { margin-top: 12px; padding: 10px 14px; background: #eff6ff; border-left: 4px solid var(--primary); border-radius: 8px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; flex-wrap: wrap; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
-        .card-img { width: 100%; height: 160px; object-fit: cover; }
-        .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
-        .badge-star { background: #fef9c3; color: #854d0e; }
-        .badge-shield { background: #dcfce7; color: #166534; }
-        .badge-hold { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
-        .badge-released { background: #dcfce7; color: #15803d; border: 1px solid #22c55e; }
-        .badge-blocked { background: #fee2e2; color: #991b1b; }
-        .slot-stats { background: #f8fafc; padding: 8px 10px; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); font-size: 13px; }
-        .slot-stats span { display: block; margin: 2px 0; font-weight: 600; }
+        .form-group { margin-bottom: 11px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #f8fafc; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
         .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
-        .stat-box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05); border: 1px solid var(--border); border-left: 5px solid var(--primary); }
+        .stat-box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 3px 10px rgba(15,23,42,0.05); border: 1px solid var(--border); border-left: 5px solid var(--primary); }
         .stat-box h4 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
-        .stat-box div { font-size: 21px; font-weight: 800; margin-top: 4px; color: var(--secondary); }
-        .log-card { background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border); border-left: 5px solid var(--primary); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .paytm-scanner-box { background: #f0f9ff; border: 2px dashed #00baf2; border-radius: 10px; padding: 12px; text-align: center; margin: 10px 0; }
-        .qr-img { width: 155px; height: 155px; margin: 8px auto; display: block; border: 4px solid white; border-radius: 8px; }
-        .upi-copy-row { display: flex; justify-content: center; align-items: center; gap: 8px; background: white; padding: 6px 10px; border-radius: 6px; border: 1px solid #bae6fd; font-size: 12px; font-weight: 700; color: #0369a1; margin-top: 6px; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); justify-content: center; align-items: center; padding: 14px; z-index: 1000; }
-        .modal-content { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; }
-        .stars { display: flex; gap: 8px; justify-content: center; font-size: 30px; cursor: pointer; margin: 10px 0; }
-        .star { color: #cbd5e1; }
-        .star.selected { color: #eab308; }
+        .stat-box p { font-size: 20px; font-weight: 800; color: var(--secondary); margin-top: 4px; }
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; margin-bottom: 24px; }
+        .card { background: white; border-radius: 12px; padding: 16px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(15,23,42,0.05); display: flex; flex-direction: column; justify-content: space-between; }
+        .badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; margin-right: 4px; }
+        .badge-hold { background: #fef3c7; color: #b45309; }
+        .badge-paid, .badge-in { background: #dcfce7; color: #166534; }
+        .badge-blocked { background: #fee2e2; color: #991b1b; }
+        .badge-time { background: #e0e7ff; color: #3730a3; }
+        .info-box { background: #f8fafc; padding: 10px; border-radius: 8px; margin: 10px 0; border: 1px solid var(--border); font-size: 13px; }
+        .info-box p { margin: 3px 0; }
+        .bank-box { background: #fefce8; border: 1px solid #fde047; padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 12px; color: #713f12; }
+        .commission-alert { background: #fef2f2; border: 1.5px solid #f87171; color: #991b1b; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin: 14px 0; }
+        .privacy-note { background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; }
+        .nearby-tap { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #3b82f6; color: #1d4ed8; padding: 11px 14px; border-radius: 8px; margin-top: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+        .gps-row { display: flex; gap: 8px; align-items: center; }
+        .upi-box { background: #f0f9ff; border: 1.5px dashed #0284c7; padding: 10px; border-radius: 8px; margin: 10px 0; text-align: center; }
+        .spot-img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid #cbd5e1; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1000; justify-content: center; align-items: center; padding: 16px; }
+        .modal-box { background: white; padding: 22px; border-radius: 14px; max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; }
+        .receipt { border: 2px dashed #0f172a; padding: 16px; border-radius: 10px; background: #fffbeb; font-family: 'Courier New', monospace; }
+        .r-row { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0; border-bottom: 1px dotted #cbd5e1; padding-bottom: 4px; }
+        .whatsapp-float { position: fixed; bottom: 18px; right: 18px; background: linear-gradient(135deg, #25d366, #128c7e); color: white; padding: 12px 18px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 13px; box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4); z-index: 999; display: flex; align-items: center; gap: 6px; }
     </style>
 </head>
 <body>
-    <a href="https://wa.me" target="_blank" rel="noopener noreferrer" class="whatsapp-float">💬 WhatsApp: 7048967651</a>
+
+    <nav>
+        <div class="brand-box" onclick="showSection('frontSection')">
+            <div class="brand-logo-wrap" id="navLogoBox">P</div>
+            <div class="brand-title">
+                <h1>Hourly Park</h1>
+                <span>Smart & Secure P2P Parking</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <button id="navHome" class="nav-btn active-tab" onclick="showSection('frontSection')">Home</button>
+            <button id="navCust" class="nav-btn" onclick="showSection('customerSection')">Customer</button>
+            <button id="navRec" class="nav-btn" onclick="showSection('receiptsSection')">Receipts</button>
+            <button id="navHost" class="nav-btn" onclick="showSection('hostSection')">Host</button>
+        <!-- ==================== HOST PANEL ==================== -->
+        <div id="hostSection" class="section">
+            <h2 style="margin-bottom: 12px;">Host Dashboard &amp; Monthly Income</h2>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <h4 id="monthTitle">Is Mahine Ki Gross Income</h4>
+                    <p id="hGross">₹0</p>
+                </div>
+                <div class="stat-box" style="border-left-color: #ef4444;">
+                    <h4>Hourly Park Share (30%)</h4>
+                    <p id="hFee" style="color: #dc2626;">- ₹0</p>
+                </div>
+                <div class="stat-box" style="border-left-color: var(--accent);">
+                    <h4>Host Net Income (70%)</h4>
+                    <p id="hNet" style="color: #059669;">₹0</p>
+                </div>
+                <div class="stat-box" style="border-left-color: #f59e0b;">
+                    <h4>Active Gaadiyan (Inside)</h4>
+                    <p id="hActiveCars">0</p>
+                </div>
+            </div>
+
+            <div class="panel-box">
+                <h3 style="margin-bottom: 4px;">Apni Parking Jagah &amp; Availability Time List Karein</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Apni details, parking timing, exact location, photo aur bank details bharein.</p>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Host Ka Poora Naam *</label>
+                        <input type="text" id="hName" placeholder="e.g. Rajesh Sharma">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="tel" id="hPhone" placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="hEmail" placeholder="e.g. rajesh@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Parking / Ghar Ka Naam *</label>
+                        <input type="text" id="hSpotTitle" placeholder="e.g. Sharma Villa Covered Parking">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Parking Kab Se Khali Hai (Start Time) *</label>
+                        <input type="time" id="hStartTime" value="08:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Parking Kab Tak Khali Hai (End Time) *</label>
+                        <input type="time" id="hEndTime" value="22:00">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Poora Address / Area *</label>
+                        <input type="text" id="hArea" placeholder="e.g. Rohini Sector 10, Delhi">
+                    </div>
+                    <div class="form-group">
+                        <label>Exact Parking Location (Taaki Customer Seedha Pahunch Sake) *</label>
+                        <div class="gps-row">
+                            <input type="text" id="hMap" placeholder="GPS detect karein ya Maps link paste karein">
+                            <button type="button" class="btn btn-green btn-sm" onclick="detectHostGPS()">Detect GPS</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Vehicle Type</label>
+                        <select id="hType">
+                            <option value="Car &amp; Bike">Car &amp; Bike Both</option>
+                            <option value="Car Only">Car Only</option>
+                            <option value="Bike Only">Bike Only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hourly Rate (₹ per hour) *</label>
+                        <input type="number" id="hPrice" placeholder="e.g. 50">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Available Slots *</label>
+                        <input type="number" id="hSlots" placeholder="e.g. 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Parking Ki Photo Upload Karein (Admin Ke Liye) *</label>
+                        <input type="file" id="hPhoto" accept="image/*">
+                    </div>
+                </div>
+
+                <hr style="margin: 14px 0; border: 0; border-top: 1px dashed #cbd5e1;">
+                <h4 style="margin-bottom: 6px;">Host Bank / UPI Payout Details</h4>
+                <div class="privacy-note">
+                    <strong>Privacy Guarantee:</strong> Aapki Bank Account / UPI details aur Parking Photo sirf Admin ko dikhegi.
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Account Holder Name</label>
+                        <input type="text" id="hAccName" placeholder="Bank passbook wala naam">
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Account Number</label>
+                        <input type="text" id="hAccNo" placeholder="e.g. 39482019283">
+                    </div>
+                    <div class="form-group">
+                        <label>IFSC Code</label>
+                        <input type="text" id="hIfsc" placeholder="e.g. SBIN0001234">
+                    </div>
+                    <div class="form-group">
+                        <label>Host UPI ID</label>
+                        <input type="text" id="hUpi" placeholder="e.g. rajesh@okaxis">
+                    </div>
+                </div>
+
+                <div class="commission-alert">
+                    Important Notice: Per gaadi ki income ka 30% Hourly Parking ka hissa hoga, aur bacha hua 70% aapke bank/UPI mein transfer kiya jayega.
+                </div>
+
+                <button class="btn btn-green" onclick="submitHostListing()">Submit &amp; Publish Parking Space</button>
+            </div>
+
+            <h3 style="margin-bottom: 10px;">Live Customer Entry &amp; Exit Tracking (Kab Aaya / Kab Gaya)</h3>
+            <div id="hostTrackingGrid" class="grid-cards"></div>
+        </div>
+
+        <!-- ==================== ADMIN PANEL ==================== -->
+        <div id="adminSection" class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                <h2>Admin Master Control Panel</h2>
+                <button class="btn btn-red btn-sm" onclick="showSection('frontSection')">Logout Admin</button>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <h4>Total Gross Collection</h4>
+                    <p id="admGross">₹0</p>
+                </div>
+                <div class="stat-box" style="border-left-color: var(--accent);">
+                    <h4>Admin Net Kamai (30%)</h4>
+                    <p id="admCommission" style="color: #059669;">₹0</p>
+                </div>
+                <div class="stat-box" style="border-left-color: #f59e0b;">
+                    <h4>Host Payouts (70%)</h4>
+                    <p id="admHostShare">₹0</p>
+                </div>
+                <div class="stat-box" style="border-left-color: #ef4444;">
+                    <h4>Listed Spaces / Complaints</h4>
+                    <p id="admCounts">0 / 0</p>
+                </div>
+            </div>
+
+            <div class="front-card" style="margin-bottom: 22px;">
+                <h3>Edit Website Logo &amp; Office Details</h3>
+                <div class="grid-2" style="margin-top: 10px;">
+                    <div class="form-group">
+                        <label>Upload New Company Logo</label>
+                        <input type="file" id="logoUploadInput" accept="image/*" onchange="updateWebsiteLogo()">
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Name (Front Page)</label>
+                        <input type="text" id="editAdminName" placeholder="e.g. Rajesh Verma (Founder)">
+                    </div>
+                    <div class="form-group">
+                        <label>Office Address (Front Page)</label>
+                        <input type="text" id="editOfficeAddr" placeholder="e.g. Block-B, Connaught Place, Delhi">
+                    </div>
+                </div>
+                <button class="btn btn-sm" onclick="saveAdminSettings()">Save Logo &amp; Office Info</button>
+            </div>
+
+            <h3 style="margin-bottom: 10px;">Har Host Ki Poori Monthly Income Report (Gross vs 30% vs Net 70%)</h3>
+            <div id="adminHostIncomeGrid" class="grid-cards"></div>
+
+            <h3 style="margin-bottom: 10px;">All Bookings, Entry/Exit Log &amp; Host Payout Release</h3>
+            <div id="adminBookingsGrid" class="grid-cards"></div>
+
+            <h3 style="margin-bottom: 10px;">Listed Parkings, Timings, Uploaded Photos &amp; Host Bank Accounts</h3>
+            <div id="adminSpotsGrid" class="grid-cards"></div>
+
+            <h3 style="margin-bottom: 10px;">Customer Complaints</h3>
+            <div id="adminComplaintsGrid" class="grid-cards"></div>
+        </div>
+    </div>
+    <!-- BOOKING MODAL -->
+    <div id="bookModal" class="modal">
+        <div class="modal-box">
+            <h3 id="bTitle">Book Parking</h3>
+            <p id="bArea" style="font-size:13px; color:var(--text-muted);"></p>
+            <p id="bAvailTime" style="font-size:12px; font-weight:700; color:#3730a3; margin-bottom:10px;"></p>
+            <div class="form-group"><label>Vehicle Number</label><input type="text" id="bVehicle" placeholder="e.g. DL 01 AB 1234"></div>
+            <div class="form-group"><label>Kitne Ghante (Hours)?</label><input type="number" id="bHours" value="2" min="1" oninput="calcBill()"></div>
+            <div class="upi-box">
+                <p id="bTotalText" style="font-weight:800; color:var(--primary); font-size:16px;"></p>
+                <p style="font-size:12px; margin:4px 0;">Pay to UPI: <strong>7048967651@sbi</strong></p>
+                <a id="upiPayLink" href="#" class="btn btn-paytm btn-sm">Open UPI App to Pay</a>
+            </div>
+            <div class="form-group"><label>UPI Transaction Ref ID (Last 4 Digits)</label><input type="text" id="bTxn" placeholder="e.g. 4829"></div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-green" onclick="confirmBooking()">Confirm &amp; Get Receipt</button>
+                <button class="btn btn-red" onclick="document.getElementById('bookModal').style.display='none'">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECEIPT MODAL -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-box">
+            <div class="receipt">
+                <h3 style="text-align:center;">HOURLY PARK RECEIPT</h3>
+                <p style="text-align:center; font-size:11px;">Official Customer Parking Pass</p>
+                <hr style="margin:8px 0; border:0; border-top:1px dashed #000;">
+                <div id="rContent"></div>
+                <p style="text-align:center; font-weight:bold; margin-top:10px;">GATE ENTRY OTP: <span id="rOtp" style="background:#fef08a; padding:2px 8px;"></span></p>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button class="btn" onclick="window.print()">Print Receipt</button>
+                <button class="btn btn-green" onclick="document.getElementById('receiptModal').style.display='none'">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me" target="_blank" class="whatsapp-float">WhatsApp Chat: 7048967651</a>
+
+    <script>
+        const ADMIN_PASS = "7048";
+        const MERCHANT_UPI = "7048967651@sbi";
+        let generatedLoginOtp = null;
+        let customerUser = JSON.parse(localStorage.getItem('hp_cust_auth')) || null;
+
+        let siteSettings = JSON.parse(localStorage.getItem('hp_site_settings')) || {
+            logo: "",
+            adminName: "Hourly Park Management",
+            officeAddr: "Connaught Place, New Delhi - 110001"
+        };
+
+        let spots = JSON.parse(localStorage.getItem('hp_all_spots')) || [
+            {
+                id: 101,
+                hostName: "Rajesh Sharma",
+                hostPhone: "9811223344",
+                hostEmail: "rajesh@gmail.com",
+                title: "CP Inner Circle Guarded Bay",
+                area: "Connaught Place, New Delhi",
+                startTime: "08:00 AM",
+                endTime: "10:00 PM",
+                map: "https://google.com",
+                type: "Car & Bike",
+                price: 50,
+                slots: 5,
+                photo: "",
+                blocked: false,
+                bank: { accName: "Rajesh Sharma", accNo: "32901928374", ifsc: "SBIN0001122", upi: "rajesh@okaxis" }
+            },
+            {
+                id: 102,
+                hostName: "Amit Verma",
+                hostPhone: "9876501234",
+                hostEmail: "amit@gmail.com",
+                title: "Sector-10 Metro Covered Spot",
+                area: "Rohini, New Delhi",
+                startTime: "06:00 AM",
+                endTime: "11:00 PM",
+                map: "https://google.com",
+                type: "Car & Bike",
+                price: 30,
+                slots: 6,
+                photo: "",
+                blocked: false,
+                bank: { accName: "Amit Verma", accNo: "44556677889", ifsc: "HDFC0000123", upi: "amit@okhdfcbank" }
+            }
+        ];
+
+        let bookings = JSON.parse(localStorage.getItem('hp_all_bookings')) || [];
+        let complaints = JSON.parse(localStorage.getItem('hp_complaints')) || [];
+        let activeSpot = null;
+
+        function formatTime12(time24) {
+            if (!time24) return "";
+            if (time24.includes('AM') || time24.includes('PM')) return time24;
+            let [h, m] = time24.split(':');
+            h = parseInt(h);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+        }
+
+        function applySiteSettings() {
+            document.getElementById('frontAdminName').innerText = siteSettings.adminName;
+            document.getElementById('frontOfficeAddr').innerText = siteSettings.officeAddr;
+            if (siteSettings.logo) {
+                document.getElementById('navLogoBox').innerHTML = `<img src="${siteSettings.logo}" alt="Logo">`;
+                document.getElementById('heroLogoBox').innerHTML = `<img src="${siteSettings.logo}" alt="Logo">`;
+            }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-tab'));
+
+            if (id === 'frontSection') document.getElementById('navHome').classList.add('active-tab');
+            if (id === 'customerSection') { document.getElementById('navCust').classList.add('active-tab'); checkCustomerAuth(); }
+            if (id === 'receiptsSection') { document.getElementById('navRec').classList.add('active-tab'); renderCustomerReceipts(); }
+            if (id === 'hostSection') { document.getElementById('navHost').classList.add('active-tab'); renderHostPanel(); }
+            if (id === 'adminSection') renderAdminDashboard();
+        }
+
+        function openAdminPanel() {
+            const pass = prompt("Admin Password Daalein:");
+            if (pass === ADMIN_PASS) showSection('adminSection');
+            else if (pass !== null) alert("Galat Password!");
+        }
+
+        function checkCustomerAuth() {
+            if (customerUser) {
+                document.getElementById('customerLoginBox').style.display = 'none';
+                document.getElementById('customerMainView').style.display = 'block';
+                document.getElementById('custWelcome').innerText = `${customerUser.name} (${customerUser.phone})`;
+                renderCustomerSpots();
+            } else {
+                document.getElementById('customerLoginBox').style.display = 'block';
+                document.getElementById('customerMainView').style.display = 'none';
+            }
+        }
+
+        function sendCustomerOTP() {
+            const name = document.getElementById('custLoginName').value.trim();
+            const phone = document.getElementById('custLoginPhone').value.trim();
+            if (!name || phone.length < 10) return alert("Kripya apna naam aur 10-digit mobile number daalein!");
+            generatedLoginOtp = Math.floor(1000 + Math.random() * 9000);
+            const alertBox = document.getElementById('otpBoxDisplay');
+            alertBox.style.display = 'block';
+            alertBox.innerHTML = `SMS OTP Sent to ${phone}: <span style="font-size:16px;">${generatedLoginOtp}</span>`;
+            document.getElementById('otpInputWrap').style.display = 'block';
+            document.getElementById('sendOtpBtn').innerText = "Resend OTP";
+        }
+
+        function verifyCustomerOTP() {
+            const entered = document.getElementById('custOtpInput').value.trim();
+            if (entered !== String(generatedLoginOtp)) return alert("Galat OTP! Kripya sahi 4-digit OTP daalein.");
+            const name = document.getElementById('custLoginName').value.trim();
+            const phone = document.getElementById('custLoginPhone').value.trim();
+            customerUser = { name, phone };
+            localStorage.setItem('hp_cust_auth', JSON.stringify(customerUser));
+            checkCustomerAuth();
+        }
+
+        function logoutCustomer() {
+            localStorage.removeItem('hp_cust_auth');
+            customerUser = null;
+            generatedLoginOtp = null;
+            document.getElementById('otpBoxDisplay').style.display = 'none';
+            document.getElementById('otpInputWrap').style.display = 'none';
+            checkCustomerAuth();
+        }
+
+        function selectNearby() {
+            document.getElementById('cSearch').value = "Nearby Parking";
+            document.getElementById('cNearby').style.display = 'none';
+            renderCustomerSpots(true);
+        }
+
+        function renderCustomerSpots(showAll = false) {
+            const q = document.getElementById('cSearch').value.trim().toLowerCase();
+            const activeList = spots.filter(s => !s.blocked);
+            const list = (showAll || q === 'nearby parking' || q === '')
+                ? activeList
+                : activeList.filter(s => s.area.toLowerCase().includes(q) || s.title.toLowerCase().includes(q));
+
+            document.getElementById('customerSpotsGrid').innerHTML = list.map(s => `
+                <div class="card">
+                    <div>
+                        <span class="badge badge-in">Verified</span>
