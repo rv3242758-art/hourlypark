@@ -140,3 +140,280 @@ th{background:#0f172a;color:#fff}
 <!-- BOOKING MODAL -->
 <div class="modal" id="bookModal">
   <div class="modal-box" style="max-width:520px;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <title>Hourly Parking - Smart & Safe Parking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- TOP HEADER -->
+    <header>
+        <div class="brand" onclick="closeAll()">
+            <div class="logo-box" id="logoView">P</div>
+            <div class="company-name" id="nameView">Hourly Parking</div>
+        </div>
+        <div class="header-right">
+            <button class="out-top-btn" onclick="openOutModal()">My Booking / OUT</button>
+            <div class="menu-box">
+                <button class="dots-btn" onclick="toggleMenu()">&#8942;</button>
+                <div class="dropdown" id="dropMenu">
+                    <div onclick="openHostModal()">Register Host / Login</div>
+                    <div onclick="openAdminModal()">Admin Lock Panel</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN FRONT PAGE -->
+    <main>
+        <div class="stats-pill">
+            <span>Total Listed Parkings: <span class="cnt" id="cntParkings">0</span></span>
+            <span>| Active Parked Vehicles: <span class="cnt" id="cntParked">0</span></span>
+        </div>
+
+        <div class="search-card">
+            <div class="search-head">Search by Parking</div>
+            <div class="search-body">
+                <input type="text" id="searchInp" onkeyup="filterList()" placeholder="Area, city, ya parking ka naam search karein...">
+                <button onclick="filterList()">Search</button>
+            </div>
+        </div>
+
+        <div class="list-wrap">
+            <div class="list-title">
+                <h2>Listed Parkings (Live Status)</h2>
+                <span>Swipe Left/Right &rarr;</span>
+            </div>
+            <div class="scroll-bar" id="parkingBar"></div>
+        </div>
+    </main>
+
+    <!-- OPEN TERMS & CONDITIONS -->
+    <section class="terms">
+        <div class="terms-in">
+            <h3>Terms &amp; Conditions</h3>
+            <ul>
+                <li><b>Hourly Parking Rates:</b> Car ₹50/Hour, Bike ₹20/Hour, aur Truck / Bus ₹100/Hour.</li>
+                <li><b>Advance Payment &amp; Protection:</b> Slot booking confirm karne ke liye Paytm / UPI (<code>7048967651@sbi</code>) par payment anivarya hai.</li>
+                <li><b>Auto Check-Out &amp; Reminder:</b> Gaadi nikalte samay "My Booking / OUT" button dabana zaroori hai. Bina payment kiye OUT nahi hoga aur baar-baar payment reminder jayega.</li>
+                <li><b>Host Commission Policy:</b> Har vehicle booking par 25% Hourly Parking commission katega aur 75% Host ke bank account mein jayega.</li>
+                <li><b>Privacy &amp; Security Protection:</b> Sabhi Host bank details (sirf Host aur Admin ko dikhti hain) aur customer records safe hain.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- FLOATING WHATSAPP -->
+    <a href="https://wa.me" target="_blank" class="wa-float" title="WhatsApp: 7048967651">
+        <svg viewBox="0 0 32 32"><path d="M16 2C8.28 2 2 8.28 2 16c0 2.47.65 4.88 1.88 7L2 30l7.18-1.84C11.23 29.36 13.59 30 16 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm7.64 19.74c-.32.9-1.86 1.72-2.58 1.83-.68.1-1.54.15-2.49-.15-.58-.18-1.33-.43-2.29-.85-4.03-1.74-6.66-5.8-6.86-6.07-.2-.27-1.64-2.18-1.64-4.16s1.04-2.95 1.41-3.35c.37-.4.81-.5 1.08-.5.27 0 .54 0 .78.01.25.01.59-.09.92.7.34.81 1.15 2.81 1.25 3.01.1.2.17.44.03.71-.13.27-.2.44-.4.67-.2.23-.42.52-.6.7-.2.2-.41.41-.18.81.23.4 1.04 1.71 2.23 2.77 1.53 1.37 2.82 1.79 3.22 1.99.4.2.64.17.87-.1.24-.27 1.01-1.18 1.28-1.58.27-.4.54-.34.91-.2.37.13 2.35 1.11 2.75 1.31.4.2.67.3.77.47.1.17.1.97-.22 1.87z"/></svg>
+    </a>
+
+    <footer>&copy; 2026 Hourly Parking | Support: +91 7048967651 | Protected Platform</footer>
+
+    <!-- 1. CUSTOMER BOOKING MODAL -->
+    <div class="modal" id="bookModal">
+        <div class="modal-box" style="max-width:520px;">
+            <div class="m-head">
+                <h3>Slot Booking &amp; Payment</h3>
+                <button class="x-btn" onclick="closeModal('bookModal')">X</button>
+            </div>
+            <div id="bookFormDiv">
+                <p class="sub-txt">Parking: <b id="bParkName"></b></p>
+                <div class="grid">
+                    <div class="fg"><label>Customer Name *</label><input type="text" id="cName" placeholder="Apna naam"></div>
+                    <div class="fg"><label>Mobile Number *</label><input type="tel" id="cMob" placeholder="10 digit mobile"></div>
+                    <div class="fg">
+                        <label>Select Vehicle *</label>
+                        <select id="cType" onchange="calcPrice()">
+                            <option value="Car">Car (₹50 / Hour)</option>
+                            <option value="Bike">Bike (₹20 / Hour)</option>
+                            <option value="Truck/Bus">Truck / Bus (₹100 / Hour)</option>
+                        </select>
+                    </div>
+                    <div class="fg"><label>Vehicle Number *</label><input type="text" id="cVehNo" placeholder="DL 01 AB 1234" style="text-transform:uppercase"></div>
+                    <div class="fg"><label>Hours *</label><input type="number" id="cHrs" value="1" min="1" max="48" onchange="calcPrice()"></div>
+                    <div class="fg"><label>Advance Amount</label><input type="text" id="cAmt" value="₹50" readonly></div>
+                </div>
+                <button class="btn b-blue full-w" onclick="createSlip()">Generate Booking Slip &amp; Pay</button>
+            </div>
+            <div id="bookSlipDiv" style="display:none;">
+                <div class="slip" id="slipView"></div>
+                <div class="paytm-card">
+                    <h4>Paytm / UPI Payment Protection</h4>
+                    <p>UPI ID: <b>7048967651@sbi</b></p>
+                    <img id="qrImg" src="" alt="Paytm QR" class="qr-pic">
+                    <a id="paytmUriBtn" href="#" class="paytm-link">Pay Now via Paytm App</a>
+                    <p class="small-note">Payment karne ke baad confirm dabayein:</p>
+                    <button class="btn b-green full-w" onclick="markPaidNow()">I Have Completed Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. CUSTOMER CHECK-OUT MODAL -->
+    <div class="modal" id="outModal">
+        <div class="modal-box" style="max-width:520px;">
+            <div class="m-head">
+                <h3>My Booking &amp; Vehicle OUT</h3>
+                <button class="x-btn" onclick="closeModal('outModal')">X</button>
+            </div>
+            <div id="remDiv"></div>
+            <div id="outListDiv"></div>
+        </div>
+    </div>
+
+    <!-- 3. HOST REGISTRATION & DASHBOARD MODAL -->
+    <div class="modal" id="hostModal">
+        <div class="modal-box">
+            <div class="m-head">
+                <h3>Host Partner Portal</h3>
+                <button class="x-btn" onclick="closeModal('hostModal')">X</button>
+            </div>
+            <div id="hostTabs" class="tab-row">
+                <button class="btn b-blue" onclick="showHostTab('login')">Host OTP Login</button>
+                <button class="btn b-green" onclick="showHostTab('reg')">New Host Registration</button>
+            </div>
+
+            <!-- Host Login -->
+            <div id="hostLoginDiv">
+                <div class="grid">
+                    <div class="fg"><label>Registered Mobile Number</label><input type="tel" id="hLogMob" placeholder="Mobile number"></div>
+                    <div class="fg" id="otpBox" style="display:none;"><label>Enter 4-Digit OTP</label><input type="text" id="hLogOtp" placeholder="OTP"></div>
+                </div>
+                <button class="btn b-blue" onclick="sendOtp()">Send OTP</button>
+                <button class="btn b-green" id="verOtpBtn" style="display:none;" onclick="verifyOtp()">Verify &amp; Login</button>
+            </div>
+
+            <!-- Host Registration -->
+            <div id="hostRegDiv" style="display:none;">
+                <div class="sec-title">1. Host &amp; Parking Details (Car ₹50/h | Bike ₹20/h | Truck/Bus ₹100/h)</div>
+                <div class="grid">
+                    <div class="fg"><label>Host Full Name *</label><input type="text" id="rName"></div>
+                    <div class="fg"><label>Mobile Number *</label><input type="tel" id="rMob"></div>
+                    <div class="fg"><label>Email Address *</label><input type="email" id="rEmail"></div>
+                    <div class="fg"><label>Parking Name *</label><input type="text" id="rPName"></div>
+                    <div class="fg"><label>Parking Location *</label><input type="text" id="rLoc"></div>
+                    <div class="fg"><label>Open Time (Kab se Kab tak) *</label><input type="text" id="rTime" placeholder="e.g. 24 Hours ya 8 AM - 10 PM"></div>
+                    <div class="fg"><label>Car Slots (₹50/hr) *</label><input type="number" id="rCar" value="5" min="0"></div>
+                    <div class="fg"><label>Bike Slots (₹20/hr) *</label><input type="number" id="rBike" value="5" min="0"></div>
+                    <div class="fg"><label>Truck/Bus Slots (₹100/hr) *</label><input type="number" id="rHeavy" value="2" min="0"></div>
+                    <div class="fg"><label>Parking Photo</label><input type="file" id="rPhoto" accept="image/*"></div>
+                </div>
+                <div class="sec-title">2. Host Bank Details (Sirf Admin &amp; Aapko Dikhengi)</div>
+                <div class="grid">
+            ---
+
+### File 2: `style.css` (GitHub par "Add file -> Create new file" dabakar `style.css` naam se banayein)
+
+```css
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background: #f1f5f9; color: #1e293b; display: flex; flex-direction: column; min-height: 100vh; user-select: none; }
+input, select { user-select: text; }
+
+header { background: #0f172a; color: #fff; padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 900; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.logo-box { width: 40px; height: 40px; background: #38bdf8; color: #0f172a; font-weight: 900; font-size: 20px; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.logo-box img { width: 100%; height: 100%; object-fit: cover; }
+.company-name { font-size: 19px; font-weight: 700; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.out-top-btn { background: #f59e0b; color: #0f172a; border: none; padding: 8px 11px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+.menu-box { position: relative; }
+.dots-btn { background: none; border: none; color: #fff; font-size: 25px; cursor: pointer; padding: 2px 9px; }
+.dropdown { display: none; position: absolute; right: 0; top: 42px; background: #fff; min-width: 210px; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,.2); z-index: 1000; overflow: hidden; }
+.dropdown.show { display: block; }
+.dropdown div { padding: 13px 16px; color: #1e293b; font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+.dropdown div:hover { background: #f1f5f9; color: #0284c7; }
+
+main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 22px 14px; background: linear-gradient(135deg, #e0f2fe, #f8fafc); }
+.stats-pill { background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 30px; margin-bottom: 18px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.cnt { background: #38bdf8; color: #0f172a; padding: 2px 9px; border-radius: 15px; font-weight: 800; }
+
+.search-card { background: #fff; width: 100%; max-width: 560px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 25px; border: 1px solid #e2e8f0; }
+.search-head { background: #0f172a; color: #38bdf8; padding: 12px 18px; font-weight: 700; font-size: 16px; }
+.search-body { padding: 15px; display: flex; gap: 8px; }
+.search-body input { flex: 1; padding: 11px 14px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+.search-body button { background: #0284c7; color: #fff; border: none; padding: 11px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+.list-wrap { width: 100%; max-width: 1100px; }
+.list-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px; }
+.list-title h2 { font-size: 17px; }
+.list-title span { font-size: 12px; color: #64748b; }
+.scroll-bar { display: flex; gap: 14px; overflow-x: auto; padding: 6px 4px 16px; }
+
+.p-card { min-width: 280px; max-width: 280px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,.08); border: 1px solid #e2e8f0; flex-shrink: 0; display: flex; flex-direction: column; }
+.p-img { width: 100%; height: 130px; object-fit: cover; background: #cbd5e1; }
+.p-body { padding: 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.p-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+.b-open { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+.b-full { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+.p-loc { font-size: 12px; color: #475569; }
+.slot-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 7px; border-radius: 7px; font-size: 11.5px; line-height: 1.5; }
+.rates { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #0284c7; background: #f0f9ff; padding: 5px 7px; border-radius: 6px; }
+.book-btn { width: 100%; padding: 10px; background: #0f172a; color: #fff; border: none; border-radius: 7px; font-weight: 700; cursor: pointer; margin-top: auto; }
+.book-btn:disabled { background: #94a3b8; }
+
+.terms { background: #fff; border-top: 1px solid #e2e8f0; padding: 24px 5%; }
+.terms-in { max-width: 900px; margin: auto; }
+.terms-in h3 { font-size: 17px; margin-bottom: 10px; border-left: 4px solid #0284c7; padding-left: 9px; }
+.terms-in ul { padding-left: 18px; font-size: 13px; color: #475569; line-height: 1.7; }
+
+.wa-float { position: fixed; bottom: 20px; right: 18px; background: #25d366; width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(37,211,102,.4); z-index: 999; }
+.wa-float svg { width: 28px; height: 28px; fill: #fff; }
+footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 12px; font-size: 12.5px; }
+
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,.8); z-index: 2000; overflow-y: auto; padding: 14px 8px; }
+.modal-box { background: #fff; max-width: 860px; margin: 10px auto; border-radius: 12px; padding: 18px; position: relative; }
+.m-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
+.x-btn { background: #ef4444; color: #fff; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.fg { display: flex; flex-direction: column; gap: 4px; }
+.fg label { font-size: 12px; font-weight: 700; color: #334155; }
+.fg input, .fg select { padding: 9px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+
+.btn { border: none; padding: 10px 15px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 13px; color: #fff; }
+.b-blue { background: #0284c7; }
+.b-green { background: #16a34a; }
+.b-yellow { background: #f59e0b; color: #0f172a; }
+.b-red { background: #dc2626; padding: 6px 10px; font-size: 12px; }
+.full-w { width: 100%; }
+.tab-row { display: flex; gap: 8px; margin-bottom: 14px; }
+
+.sec-title { margin: 16px 0 10px; padding-bottom: 5px; border-bottom: 1px solid #e2e8f0; font-size: 15px; font-weight: 700; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+th { background: #0f172a; color: #fff; }
+
+.calc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+.c-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 11px; border-radius: 8px; text-align: center; }
+.c-box h4 { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+.c-box p { font-size: 18px; font-weight: 800; }
+.green-card { background: #dcfce7; border-color: #86efac; }
+.blue-card { background: #e0f2fe; border-color: #7dd3fc; }
+
+.slip { background: #f0f9ff; border: 2px dashed #0284c7; padding: 14px; border-radius: 9px; margin-top: 10px; font-size: 13px; line-height: 1.6; }
+.paytm-card { background: #fff; border: 1px solid #bae6fd; padding: 14px; border-radius: 8px; text-align: center; margin-top: 10px; }
+.qr-pic { width: 150px; height: 150px; margin: 8px auto; display: block; border: 1px solid #cbd5e1; border-radius: 6px; }
+.paytm-link { display: inline-block; background: #00baf2; color: #fff; text-decoration: none; padding: 11px 20px; border-radius: 8px; font-weight: 800; margin: 8px 0; }
+.rem-box { background: #fef2f2; border: 2px solid #ef4444; color: #b91c1c; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; margin-bottom: 10px; }
+
+.dash-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
+.dash-info { display: flex; gap: 10px; align-items: center; }
+.dash-info img { width: 55px; height: 55px; border-radius: 8px; object-fit: cover; }
+.dash-info p { font-size: 12px; color: #475569; }
+.bank-txt { color: #0284c7 !important; font-weight: 700; }
+.dash-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.lock-box { max-width: 340px; margin: 15px auto; text-align: center; }
+.lock-box p { font-size: 13px; margin-bottom: 10px; }
+.lock-box input { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 7px; margin-bottom: 10px; }
+.brand-edit-box { background: #f8fafc; padding: 10px; border-radius: 8px; }
+.out-item { border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-bottom: 9px; background: #f8fafc; font-size: 13px; }
+.out-item-top { display: flex; justify-content: space-between; }
+.out-item-btns { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }        <div class="fg"><label>Account Holder Name *</label><input type="text" id="rBHolder"></div>
