@@ -1,0 +1,198 @@
+const ADMIN_PASS = "admin7048";
+const DEF_IMG = "https://unsplash.com";
+
+let parkings = JSON.parse(localStorage.getItem("hp_p_final")) || [
+    { id: 1, hostName: "Rajesh Kumar", mobile: "9811001122", email: "rajesh@mail.com", parkingName: "Metro Gate Safe Park", location: "Connaught Place, Delhi", timing: "24 Hours", carSlots: 10, bikeSlots: 15, heavySlots: 3, parkedCars: 2, parkedBikes: 3, parkedHeavy: 0, totalCame: 2, isFull: false, photo: DEF_IMG, bankHolder: "Rajesh Kumar", bankAcc: "30981234567", bankIfsc: "SBIN0001234" },
+    { id: 2, hostName: "Amit Sharma", mobile: "9876543210", email: "amit@mail.com", parkingName: "Highway Transport Zone", location: "NH-8 Gurugram", timing: "6 AM - 12 AM", carSlots: 8, bikeSlots: 10, heavySlots: 5, parkedCars: 1, parkedBikes: 0, parkedHeavy: 1, totalCame: 1, isFull: false, photo: DEF_IMG, bankHolder: "Amit Sharma", bankAcc: "501002348912", bankIfsc: "HDFC0000456" }
+];
+let bookings = JSON.parse(localStorage.getItem("hp_b_final")) || [];
+let curParkId = null, tempSlipId = null, curHostId = null, curOtp = null;
+
+function esc(s) {
+    return String(s || "").replace(/[<>&"']/g, function(m) {
+        return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) e.preventDefault();
+});
+
+function saveAll() {
+    localStorage.setItem("hp_p_final", JSON.stringify(parkings));
+    localStorage.setItem("hp_b_final", JSON.stringify(bookings));
+    renderFront();
+}
+
+function getRate(t) {
+    return t === "Car" ? 50 : (t === "Bike" ? 20 : 100);
+}
+
+function renderFront(list) {
+    const arr = list || parkings;
+    const bar = document.getElementById("parkingBar");
+    document.getElementById("cntParkings").textContent = parkings.length;
+    document.getElementById("cntParked").textContent = bookings.filter(function(b) { return b.status === "IN"; }).length;
+    bar.innerHTML = "";
+
+    if (!arr.length) {
+        bar.innerHTML = "<div style='padding:15px'>Koi parking nahi mili.</div>";
+        return;
+    }
+
+    arr.forEach(function(p) {
+        const aC = Math.max(0, p.carSlots - p.parkedCars);
+        const aB = Math.max(0, p.bikeSlots - p.parkedBikes);
+        const aH = Math.max(0, (p.heavySlots || 0) - (p.parkedHeavy || 0));
+        const full = p.isFull || (aC === 0 && aB === 0 && aH === 0);
+
+        const card = document.createElement("div");
+        card.className = "p-card";
+        card.innerHTML =
+            '<img src="' + (p.photo || DEF_IMG) + '" class="p-img">' +
+            '<div class="p-body">' +
+                '<div class="p-top">' +
+                    '<span class="' + (full ? 'b-full' : 'b-open') + '">' + (full ? 'SLOT FULL' : 'OPEN') + '</span>' +
+                    '<span>' + esc(p.timing) + '</span>' +
+                '</div>' +
+                '<h4>' + esc(p.parkingName) + '</h4>' +
+                '<p class="p-loc">' + esc(p.location) + '</p>' +
+                '<div class="slot-box">' +
+                    'Car: ' + p.parkedCars + ' Khadi / ' + p.carSlots + ' (<b>' + aC + ' Khali</b>)<br>' +
+                    'Bike: ' + p.parkedBikes + ' Khadi / ' + p.bikeSlots + ' (<b>' + aB + ' Khali</b>)<br>' +
+                    'Truck/Bus: ' + (p.parkedHeavy || 0) + ' Khadi / ' + (p.heavySlots || 0) + ' (<b>' + aH + ' Khali</b>)' +
+                '</div>' +
+                '<div class="rates"><span>Car ₹50/h</span><span>Bike ₹20/h</span><span>Truck ₹100/h</span></div>' +
+                '<button class="book-btn" ' + (full ? 'disabled' : '') + ' onclick="openBook(' + p.id + ')">' + (full ? 'Slot Full' : 'Book & Pay Slot') + '</button>' +
+            '</div>';
+        bar.appendChild(card);
+    });
+}
+
+function filterList() {
+    const q = document.getElementById("searchInp").value.toLowerCase().trim();
+    renderFront(parkings.filter(function(p) {
+        return p.parkingName.toLowerCase().includes(q) || p.location.toLowerCase().includes(q);
+    }));
+}
+
+function openBook(id) {
+    const p = parkings.find(function(x) { return x.id === id; });
+    if (!p) return;
+    curParkId = id;
+    document.getElementById("bParkName").textContent = p.parkingName + " (" + p.location + ")";
+    document.getElementById("bookFormDiv").style.display = "block";
+    document.getElementById("bookSlipDiv").style.display = "none";
+    calcPrice();
+    document.getElementById("bookModal").style.display = "block";
+}
+
+function calcPrice() {
+    const r = getRate(document.getElementById("cType").value);
+    const h = parseInt(document.getElementById("cHrs").value) || 1;
+    document.getElementById("cAmt").value = "₹" + (r * h);
+}
+
+function createSlip() {
+    const name = esc(document.getElementById("cName").value.trim());
+    const mob = esc(document.getElementById("cMob").value.trim());
+    const type = document.getElementById("cType").value;
+    const vehNo = esc(document.getElementById("cVehNo").value.trim().toUpperCase());
+    const hrs = parseInt(document.getElementById("cHrs").value) || 1;
+
+    if (!name || !mob || !vehNo) {
+        alert("Name, Mobile aur Vehicle Number zaroori hai!");
+        return;
+    }
+
+    const amt = getRate(type) * hrs;
+    const p = parkings.find(function(x) { return x.id === curParkId; });
+    const inT = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const sid = "HP" + Math.floor(100000 + Math.random() * 900000);
+    tempSlipId = sid;
+
+    bookings.unshift({ slipId: sid, parkingId: p.id, parkingName: p.parkingName, custName: name, custMobile: mob, vehicleType: type, vehicleNo: vehNo, hours: hrs, amount: amt, inTime: inT, outTime: "Active (IN)", paid: false, status: "IN" });
+    if (type === "Car") p.parkedCars++;
+    else if (type === "Bike") p.parkedBikes++;
+    else p.parkedHeavy = (p.parkedHeavy || 0) + 1;
+    p.totalCame++;
+    saveAll();
+
+    const upi = "upi://pay?pa=7048967651@sbi&pn=Hourly%20Parking&am=" + amt + "&cu=INR&tn=" + sid;
+    document.getElementById("slipView").innerHTML = "<b>BOOKING SLIP #" + sid + "</b><br>Customer: " + name + " (" + mob + ")<br>Parking: " + esc(p.parkingName) + "<br>Vehicle: " + type + " - <b>" + vehNo + "</b><br>IN Time: " + inT + " | Hours: " + hrs + " | Total: <b>₹" + amt + "</b>";
+    document.getElementById("qrImg").src = "https://qrserver.com" + encodeURIComponent(upi);
+    document.getElementById("paytmUriBtn").href = upi;
+    document.getElementById("bookFormDiv").style.display = "none";
+    document.getElementById("bookSlipDiv").style.display = "block";
+}
+
+function markPaidNow() {
+    const b = bookings.find(function(x) { return x.slipId === tempSlipId; });
+    if (b) {
+        b.paid = true;
+        saveAll();
+        alert("Payment Verified! Booking Confirmed.");
+        closeModal("bookModal");
+    }
+}
+
+function openOutModal() {
+    renderOutList();
+    document.getElementById("outModal").style.display = "block";
+}
+
+function renderOutList() {
+    const act = bookings.filter(function(b) { return b.status === "IN"; });
+    const unp = act.filter(function(b) { return !b.paid; });
+    document.getElementById("remDiv").innerHTML = unp.length ? '<div class="rem-box">PAYMENT REMINDER: ' + unp.length + ' booking ka payment pending hai! Bina payment gaadi OUT nahi hogi (UPI: 7048967651@sbi).</div>' : "";
+    const box = document.getElementById("outListDiv");
+    if (!act.length) {
+        box.innerHTML = "<p>Koi active gaadi nahi hai.</p>";
+        return;
+    }
+    box.innerHTML = "";
+    act.forEach(function(b) {
+        const upi = "upi://pay?pa=7048967651@sbi&pn=Hourly%20Parking&am=" + b.amount + "&cu=INR&tn=" + b.slipId;
+        const payBtns = !b.paid ? '<a href="' + upi + '" class="btn b-blue" style="text-decoration:none;font-size:12px">Pay on Paytm</a> <button class="btn b-green" style="font-size:12px" onclick="paySlip(\'' + b.slipId + '\')">Confirm Paid</button> ' : '';
+        box.innerHTML +=
+            '<div class="out-item">' +
+                '<div class="out-item-top"><b>' + b.vehicleType + ': ' + b.vehicleNo + '</b><span style="color:' + (b.paid ? 'green' : 'red') + '">' + (b.paid ? 'PAID ₹' + b.amount : 'UNPAID ₹' + b.amount) + '</span></div>' +
+                '<p>Slip #' + b.slipId + ' | ' + esc(b.parkingName) + ' | IN: ' + b.inTime + '</p>' +
+                '<div class="out-item-btns">' + payBtns + '<button class="btn b-yellow" onclick="doCheckout(\'' + b.slipId + '\')">OUT (Gaadi Nikalein)</button></div>' +
+            '</div>';
+    });
+}
+
+function paySlip(sid) {
+    const b = bookings.find(function(x) { return x.slipId === sid; });
+    if (b) { b.paid = true; saveAll(); renderOutList(); }
+}
+
+function doCheckout(sid) {
+    const b = bookings.find(function(x) { return x.slipId === sid; });
+    if (!b) return;
+    if (!b.paid) {
+        alert("PAYMENT REMINDER!\nPehle ₹" + b.amount + " ka payment Paytm (7048967651@sbi) par karein. Bina payment OUT nahi hoga!");
+        renderOutList();
+        return;
+    }
+    b.status = "OUT";
+    b.outTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const p = parkings.find(function(x) { return x.id === b.parkingId; });
+    if (p) {
+        if (b.vehicleType === "Car" && p.parkedCars > 0) p.parkedCars--;
+        else if (b.vehicleType === "Bike" && p.parkedBikes > 0) p.parkedBikes--;
+        else if (p.parkedHeavy > 0) p.parkedHeavy--;
+    }
+    saveAll();
+    alert("Check-Out Done! Parking slot automatic khali ho gaya.");
+    renderOutList();
+}
+
+function openHostModal() {
+    document.getElementById("hostModal").style.display = "block";
+    curHostId ? renderHostDash() : showHostTab('login');
+}
+
+function showHostTab(t) {
+    document.getElementById("hostDashDiv").style.display = "none";
