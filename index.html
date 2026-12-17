@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -119,30 +118,65 @@
             color: #0284c7;
         }
 
-        /* Main Center Area - Search by Parking Tab Box */
+        /* Main Center Area */
         main {
             flex: 1;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 50px 20px;
+            padding: 35px 20px;
             background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 100%);
         }
 
+        /* Total Listing Counter Badge */
+        .stats-bar {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 10px 22px;
+            border-radius: 50px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .stats-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .stats-count {
+            background-color: #38bdf8;
+            color: #0f172a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        /* Search by Parking Tab Box */
         .search-tab-box {
             background-color: #ffffff;
             width: 100%;
-            max-width: 550px;
+            max-width: 580px;
             border-radius: 14px;
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
             overflow: hidden;
             border: 1px solid #e2e8f0;
+            margin-bottom: 35px;
         }
 
         .tab-header {
             background-color: #0f172a;
             color: #38bdf8;
-            padding: 16px 24px;
+            padding: 15px 24px;
             font-size: 18px;
             font-weight: 700;
             display: flex;
@@ -151,25 +185,26 @@
         }
 
         .tab-body {
-            padding: 28px 24px;
+            padding: 24px;
         }
 
         .tab-body p {
             color: #64748b;
             font-size: 14px;
-            margin-bottom: 18px;
+            margin-bottom: 15px;
         }
 
         .search-input-group {
             display: flex;
-            flex-direction: column;
-            gap: 14px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .search-input-group input {
-            width: 100%;
-            padding: 14px 16px;
-            font-size: 16px;
+            flex: 1;
+            min-width: 220px;
+            padding: 13px 16px;
+            font-size: 15px;
             border: 2px solid #cbd5e1;
             border-radius: 8px;
             outline: none;
@@ -181,13 +216,12 @@
         }
 
         .search-btn {
-            width: 100%;
-            padding: 14px;
+            padding: 13px 24px;
             background-color: #0284c7;
             color: #ffffff;
             border: none;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             cursor: pointer;
             transition: background 0.2s;
@@ -195,6 +229,144 @@
 
         .search-btn:hover {
             background-color: #0369a1;
+        }
+
+        /* Floating Horizontal Bar for Listed Parkings */
+        .listed-section {
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .listed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 0 5px;
+        }
+
+        .listed-header h2 {
+            font-size: 19px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scroll-hint {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .floating-parking-bar {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 10px 5px 18px 5px;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar for Floating Bar */
+        .floating-parking-bar::-webkit-scrollbar {
+            height: 8px;
+        }
+        .floating-parking-bar::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .floating-parking-bar::-webkit-scrollbar-thumb {
+            background: #0284c7;
+            border-radius: 10px;
+        }
+
+        .parking-card {
+            min-width: 265px;
+            max-width: 265px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .parking-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(2, 132, 199, 0.15);
+            border-color: #38bdf8;
+        }
+
+        .card-badge {
+            display: inline-block;
+            background-color: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .parking-card h3 {
+            font-size: 17px;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .parking-loc {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .parking-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8fafc;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .price-tag {
+            color: #0284c7;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .book-card-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .book-card-btn:hover {
+            background-color: #0284c7;
+        }
+
+        .no-result {
+            padding: 25px;
+            background: #ffffff;
+            border-radius: 10px;
+            color: #64748b;
+            width: 100%;
+            text-align: center;
+            border: 1px dashed #cbd5e1;
         }
 
         /* Open Terms & Conditions Section */
@@ -291,8 +463,16 @@
         </div>
     </header>
 
-    <!-- Center Search by Parking Tab Box -->
+    <!-- Main Center Area -->
     <main>
+        <!-- Total Parking Listings Counter -->
+        <div class="stats-bar">
+            <span class="stats-dot"></span>
+            <span>Total Listed Parkings:</span>
+            <span class="stats-count" id="totalParkingCount">0</span>
+        </div>
+
+        <!-- Search by Parking Tab Box -->
         <div class="search-tab-box">
             <div class="tab-header">
                 <span>🚗</span> Search by Parking
@@ -300,14 +480,25 @@
             <div class="tab-body">
                 <p>Apni location ya area ka naam dalein aur aas-paas ki hourly parking khojein.</p>
                 <div class="search-input-group">
-                    <input type="text" id="parkingLocation" placeholder="Enter area, city, or landmark...">
-                    <button class="search-btn" onclick="searchParking()">Search Parking</button>
+                    <input type="text" id="parkingLocation" onkeyup="filterParkings()" placeholder="Enter area, city, or parking name...">
+                    <button class="search-btn" onclick="filterParkings()">Search</button>
                 </div>
             </div>
         </div>
+
+        <!-- Floating Bar for All Listed Parkings -->
+        <section class="listed-section">
+            <div class="listed-header">
+                <h2><span>🅿️</span> All Listed Parkings</h2>
+                <span class="scroll-hint">Swipe / Scroll &rarr;</span>
+            </div>
+            <div class="floating-parking-bar" id="parkingFloatingBar">
+                <!-- Parking cards JavaScript se automatically load honge -->
+            </div>
+        </section>
     </main>
 
-    <!-- Open Terms & Conditions Section (Sabko seedha dikhega) -->
+    <!-- Open Terms & Conditions Section -->
     <section class="terms-section">
         <div class="terms-container">
             <h3>Terms & Conditions</h3>
@@ -334,12 +525,69 @@
     </footer>
 
     <script>
+        // Sample Listed Parkings Data (Baad mein yeh Host Panel aur Database se automatically judega)
+        let listedParkings = [
+            { id: 1, name: "Metro Gate Safe Park", area: "Connaught Place, Delhi", rate: "₹40/hr", slots: "4 Slots Open", timing: "24 Hours" },
+            { id: 2, name: "City Center Basement", area: "Karol Bagh, Delhi", rate: "₹30/hr", slots: "6 Slots Open", timing: "8 AM - 11 PM" },
+            { id: 3, name: "Station Front Parking", area: "New Delhi Railway Station", rate: "₹50/hr", slots: "2 Slots Open", timing: "24 Hours" },
+            { id: 4, name: "Green Park Plaza", area: "South Ex, Delhi", rate: "₹35/hr", slots: "5 Slots Open", timing: "9 AM - 10 PM" },
+            { id: 5, name: "Market Square Zone", area: "Lajpat Nagar, Delhi", rate: "₹30/hr", slots: "3 Slots Open", timing: "10 AM - 10 PM" }
+        ];
+
+        // Page load hote hi counter aur cards render karein
+        function renderParkings(data) {
+            const bar = document.getElementById("parkingFloatingBar");
+            const countEl = document.getElementById("totalParkingCount");
+
+            // Total count update karein
+            countEl.textContent = listedParkings.length;
+
+            bar.innerHTML = "";
+
+            if (data.length === 0) {
+                bar.innerHTML = `<div class="no-result">Is location par abhi koi parking nahi mili. Koi aur area search karein.</div>`;
+                return;
+            }
+
+            data.forEach(item => {
+                const card = `
+                    <div class="parking-card">
+                        <div>
+                            <span class="card-badge">${item.slots}</span>
+                            <h3>${item.name}</h3>
+                            <div class="parking-loc">📍 ${item.area}</div>
+                        </div>
+                        <div>
+                            <div class="parking-meta">
+                                <span>🕒 ${item.timing}</span>
+                                <span class="price-tag">${item.rate}</span>
+                            </div>
+                            <button class="book-card-btn" onclick="bookSlot('${item.name}')">Book Parking</button>
+                        </div>
+                    </div>
+                `;
+                bar.innerHTML += card;
+            });
+        }
+
+        // Live Search & Filter Function
+        function filterParkings() {
+            const query = document.getElementById("parkingLocation").value.toLowerCase().trim();
+            const filtered = listedParkings.filter(p =>
+                p.name.toLowerCase().includes(query) ||
+                p.area.toLowerCase().includes(query)
+            );
+            renderParkings(filtered);
+        }
+
+        // Initial Load
+        renderParkings(listedParkings);
+
         // 3-Dot Menu Toggle
         function toggleMenu() {
             document.getElementById("dropdownMenu").classList.toggle("show");
         }
 
-        // Bahar click karne par menu band ho jaye
         window.onclick = function(event) {
             if (!event.target.matches('.three-dots-btn')) {
                 var dropdown = document.getElementById("dropdownMenu");
@@ -349,14 +597,8 @@
             }
         }
 
-        // Placeholder Actions
-        function searchParking() {
-            const loc = document.getElementById("parkingLocation").value;
-            if (loc.trim() === "") {
-                alert("Please enter a location first!");
-            } else {
-                alert("Searching parking near: " + loc);
-            }
+        function bookSlot(parkingName) {
+            alert("Booking screen khulegi for: " + parkingName);
         }
 
         function openHostRegister() {
@@ -364,7 +606,7 @@
         }
 
         function openAdminLock() {
-            alert("Admin Lock Panel (Password screen) yahan khulega.");
+            alert("Admin Lock Panel yahan khulega.");
         }
     </script>
 
