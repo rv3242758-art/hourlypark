@@ -1,0 +1,6 @@
+{
+  "name": "Hourly Parking",
+  "description": "Book hourly parking slots for cars, bikes, and trucks/buses with direct UPI/Paytm payment, auto check-out, host partner portal, and admin control panel.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
