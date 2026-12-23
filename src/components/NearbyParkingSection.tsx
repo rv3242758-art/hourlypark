@@ -22,10 +22,11 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { buildGoogleMapsUrl, sanitizeUrlForDisplay } from '../types';
+import { buildGoogleMapsUrl, sanitizeUrlForDisplay, type PublicParking } from '../types';
 
 export interface NearbyParkingSectionProps {
   triggerSeq: number;
+  parkings?: PublicParking[];
   onActiveChange?: (active: boolean) => void;
 }
 
@@ -357,7 +358,11 @@ function InnerNearbyMap({
   );
 }
 
-export function NearbyParkingSection({ triggerSeq, onActiveChange }: NearbyParkingSectionProps) {
+export function NearbyParkingSection({
+  triggerSeq,
+  parkings = [],
+  onActiveChange,
+}: NearbyParkingSectionProps) {
   const [userLocation, setUserLocation] = useState<LatLngPoint | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -543,9 +548,59 @@ export function NearbyParkingSection({ triggerSeq, onActiveChange }: NearbyParki
           </div>
 
           {!MAPS_API_KEY ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900">
-              Google Maps API key is not configured yet. Please enable Google Maps settings to view
-              the live nearby parking map.
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-bold text-slate-900">
+                    Search Parking Around Your GPS Location
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Open Google Maps directly centered on your live location to explore nearby
+                    parking lots and directions.
+                  </p>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`parking near ${userLocation.lat.toFixed(6)},${userLocation.lng.toFixed(6)}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800 whitespace-nowrap"
+                >
+                  <Navigation className="h-4 w-4 shrink-0" />
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </a>
+              </div>
+
+              {parkings.length > 0 && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {parkings.map((parking) => (
+                    <div
+                      key={parking.id}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-bold text-slate-900">
+                          {parking.parkingName}
+                        </p>
+                        <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-600">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-700" />
+                          <span>{parking.location}</span>
+                        </p>
+                      </div>
+                      <a
+                        href={buildGoogleMapsUrl(parking.parkingName, parking.location, parking)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-50 whitespace-nowrap"
+                      >
+                        <Navigation className="h-3.5 w-3.5 shrink-0" />
+                        <span>Open in Google Maps</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -706,8 +761,9 @@ export function NearbyParkingSection({ triggerSeq, onActiveChange }: NearbyParki
           )}
 
           <p className="text-[11px] text-slate-500">
-            Nearby parking map &amp; place details powered by Google Maps Platform. Book partner
-            parkings below for instant hourly slots and digital slips.
+            {MAPS_API_KEY
+              ? 'Nearby parking map & place details powered by Google Maps Platform. Book partner parkings below for instant hourly slots and digital slips.'
+              : 'Tap Open in Google Maps for live turn-by-turn directions. Book partner parkings below for instant hourly slots and digital slips.'}
           </p>
         </div>
       )}

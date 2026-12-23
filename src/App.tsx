@@ -335,8 +335,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Live GPS Nearby Parking Map & Distance-Sorted Results */}
-        <NearbyParkingSection triggerSeq={nearbyTriggerSeq} />
+        {/* Live GPS Nearby Parking Map & Direct Google Maps Links */}
+        <NearbyParkingSection triggerSeq={nearbyTriggerSeq} parkings={parkings} />
 
         {/* Horizontal Floating Parking Bar */}
         <section className="mt-10" aria-labelledby="available-parkings-heading">
