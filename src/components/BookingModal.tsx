@@ -8,6 +8,7 @@ import {
   MapPin,
   Navigation,
   Printer,
+  ShieldCheck,
   Truck,
   X,
 } from 'lucide-react';
@@ -557,7 +558,22 @@ export function BookingModal({
 
               {/* Direct Paytm / UPI Payment Section */}
               {activeBooking.paymentStatus === 'pending' ? (
-                <div className="grid grid-cols-1 items-center gap-5 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[auto_1fr] sm:p-5">
+                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                  <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                    <div className="min-w-0">
+                      <p className="font-bold">
+                        Safety Payment Protection · Verified Payee: {UPI_PAYEE_NAME}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-emerald-900">
+                        Slip <span className="font-mono font-semibold">{activeBooking.slipId}</span>{' '}
+                        ke liye payment seedha aapke Paytm / UPI app me khulta hai — is website par
+                        kabhi UPI PIN ya card details nahi maangi jaati.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[auto_1fr]">
                   <div className="flex flex-col items-center">
                     <UpiQrCode
                       value={qrUpiUri}
@@ -639,6 +655,7 @@ export function BookingModal({
                       Paytm me alert aaye toh <span className="font-mono font-semibold text-slate-700">{UPI_MOBILE}</span>{' '}
                       copy karke ya <span className="font-semibold text-slate-700">Save QR</span> se pay karein.
                     </p>
+                  </div>
                   </div>
                 </div>
               ) : (
