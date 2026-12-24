@@ -212,46 +212,69 @@ export interface AdminDashboardData {
   bookings: BookingRecord[];
 }
 
-function buildUpiParams(
+function encodeUpiField(value: string): string {
+  return encodeURIComponent(value.trim()).replace(/%40/g, '@');
+}
+
+function buildUpiQueryString(
   amount?: number,
   slipId?: string,
   payeeName = UPI_PAYEE_NAME,
   includeNote = false
-): URLSearchParams {
-  const params = new URLSearchParams();
-  params.set('pa', UPI_ID);
-  params.set('pn', payeeName.slice(0, 40) || UPI_PAYEE_NAME);
+): string {
+  const parts: string[] = [
+    `pa=${encodeUpiField(UPI_ID)}`,
+    `pn=${encodeUpiField((payeeName || UPI_PAYEE_NAME).slice(0, 40))}`,
+  ];
   if (typeof amount === 'number' && amount > 0) {
-    params.set('am', String(Math.round(amount)));
+    parts.push(`am=${Math.round(amount)}`);
   }
   if (includeNote && slipId) {
-    params.set('tn', `Parking ${slipId}`);
+    parts.push(`tn=${encodeUpiField(`Parking ${slipId}`)}`);
   }
-  params.set('cu', 'INR');
-  return params;
+  parts.push('cu=INR');
+  return parts.join('&');
+}
+
+function getSafeBrowserFallbackUrl(): string {
+  if (typeof window !== 'undefined' && window.location.protocol.startsWith('http')) {
+    return window.location.href;
+  }
+  return 'https://paytm.com/';
 }
 
 export function buildStaticQrUri(payeeName = UPI_PAYEE_NAME): string {
-  const params = new URLSearchParams();
-  params.set('pa', UPI_ID);
-  params.set('pn', payeeName.slice(0, 40) || UPI_PAYEE_NAME);
-  params.set('cu', 'INR');
-  return `upi://pay?${params.toString()}`;
+  return `upi://pay?${buildUpiQueryString(undefined, undefined, payeeName, false)}`;
 }
 
 export function buildOpenPaytmAppUri(isAndroid: boolean): string {
   if (isAndroid) {
-    return 'intent://#Intent;scheme=paytmmp;package=net.one97.paytm;S.browser_fallback_url=https%3A%2F%2Fpaytm.com;end';
+    const fallback = encodeURIComponent(getSafeBrowserFallbackUrl());
+    return `intent://#Intent;scheme=paytmmp;package=net.one97.paytm;S.browser_fallback_url=${fallback};end`;
   }
   return 'paytmmp://';
 }
 
 export function buildUpiUri(amount?: number, slipId?: string, payeeName = UPI_PAYEE_NAME): string {
-  return `upi://pay?${buildUpiParams(amount, slipId, payeeName, false).toString()}`;
+  return `upi://pay?${buildUpiQueryString(amount, slipId, payeeName, false)}`;
+}
+
+export function buildUpiChooserUri(
+  amount?: number,
+  slipId?: string,
+  payeeName = UPI_PAYEE_NAME,
+  isAndroid = false
+): string {
+  const query = buildUpiQueryString(amount, slipId, payeeName, false);
+  if (isAndroid) {
+    const fallback = encodeURIComponent(getSafeBrowserFallbackUrl());
+    return `intent://pay?${query}#Intent;scheme=upi;S.browser_fallback_url=${fallback};end`;
+  }
+  return `upi://pay?${query}`;
 }
 
 export function buildPaytmUri(amount?: number, slipId?: string, payeeName = UPI_PAYEE_NAME): string {
-  return `paytmmp://pay?${buildUpiParams(amount, slipId, payeeName, false).toString()}`;
+  return `paytmmp://pay?${buildUpiQueryString(amount, slipId, payeeName, false)}`;
 }
 
 export function buildPaytmIntentUri(
@@ -259,9 +282,9 @@ export function buildPaytmIntentUri(
   slipId?: string,
   payeeName = UPI_PAYEE_NAME
 ): string {
-  const params = buildUpiParams(amount, slipId, payeeName, false).toString();
-  const fallback = `upi://pay?${params}`;
-  return `intent://pay?${params}#Intent;scheme=upi;package=net.one97.paytm;S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
+  const query = buildUpiQueryString(amount, slipId, payeeName, false);
+  const fallback = encodeURIComponent(getSafeBrowserFallbackUrl());
+  return `intent://pay?${query}#Intent;scheme=upi;package=net.one97.paytm;S.browser_fallback_url=${fallback};end`;
 }
 
 export function formatCurrency(amount: number): string {

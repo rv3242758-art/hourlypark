@@ -21,7 +21,7 @@ import {
   buildPaytmIntentUri,
   buildPaytmUri,
   buildStaticQrUri,
-  buildUpiUri,
+  buildUpiChooserUri,
   formatCurrency,
   formatDateTime,
   sanitizeInputText,
@@ -67,6 +67,7 @@ export function BookingModal({
 
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [copiedMobile, setCopiedMobile] = useState(false);
+  const [appOpenHint, setAppOpenHint] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,9 +94,11 @@ export function BookingModal({
   const estimatedTotal = VEHICLE_RATES[vehicleType] * hours;
   const isAndroid =
     typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
-  const upiUri = activeBooking
-    ? buildUpiUri(activeBooking.totalAmount, activeBooking.slipId, UPI_PAYEE_NAME)
-    : `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
+  const isInsideIframe =
+    typeof window !== 'undefined' && window.top !== window.self;
+  const otherUpiHref = activeBooking
+    ? buildUpiChooserUri(activeBooking.totalAmount, activeBooking.slipId, UPI_PAYEE_NAME, isAndroid)
+    : buildUpiChooserUri(undefined, undefined, UPI_PAYEE_NAME, isAndroid);
   const qrUpiUri = buildStaticQrUri(UPI_PAYEE_NAME);
   const paytmHref = activeBooking
     ? isAndroid
@@ -184,6 +187,23 @@ export function BookingModal({
     const ok = await copyTextSafe(UPI_MOBILE);
     setCopiedMobile(ok);
     if (ok) setTimeout(() => setCopiedMobile(false), 2200);
+  }
+
+  function handlePaymentLinkClick() {
+    setAppOpenHint(false);
+    void copyTextSafe(UPI_MOBILE);
+    const start = Date.now();
+    let appOpened = false;
+    const onHide = () => {
+      if (document.hidden) appOpened = true;
+    };
+    document.addEventListener('visibilitychange', onHide, { once: true });
+    window.setTimeout(() => {
+      document.removeEventListener('visibilitychange', onHide);
+      if (!appOpened && Date.now() - start >= 1400) {
+        setAppOpenHint(true);
+      }
+    }, 1600);
   }
 
   return (
@@ -585,8 +605,9 @@ export function BookingModal({
                     <div className="space-y-2.5">
                       <a
                         href={paytmHref}
-                        target="_top"
+                        target={isInsideIframe ? '_top' : undefined}
                         rel="noopener noreferrer"
+                        onClick={handlePaymentLinkClick}
                         className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
                       >
                         <span>Pay Now via Paytm App ({formatCurrency(activeBooking.totalAmount)})</span>
@@ -594,15 +615,25 @@ export function BookingModal({
                       </a>
 
                       <a
-                        href={upiUri}
-                        target="_top"
+                        href={otherUpiHref}
+                        target={isInsideIframe ? '_top' : undefined}
                         rel="noopener noreferrer"
+                        onClick={handlePaymentLinkClick}
                         className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
                       >
                         <span>Pay via GPay / PhonePe / Other UPI</span>
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                       </a>
                     </div>
+
+                    {appOpenHint && (
+                      <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                        Is browser se app automatic nahi khul paya. Kripya website ko{' '}
+                        <span className="font-semibold">Chrome</span> me kholein, ya copy kiye gaye
+                        number <span className="font-mono font-bold">{UPI_MOBILE}</span> /{' '}
+                        <span className="font-semibold">Save QR</span> se Paytm me pay karein.
+                      </p>
+                    )}
 
                     <p className="text-[11px] leading-relaxed text-slate-500">
                       Paytm me alert aaye toh <span className="font-mono font-semibold text-slate-700">{UPI_MOBILE}</span>{' '}
