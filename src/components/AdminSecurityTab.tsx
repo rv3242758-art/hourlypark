@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   Ban,
   CheckCircle2,
+  Copy,
   Eye,
   EyeOff,
   KeyRound,
@@ -18,6 +19,7 @@ import {
   clearAdminSecurityLogs,
   fetchAdminSecurity,
   revokeAllHostSessions,
+  sha256Hex,
   unblockAdminIp,
   updateAdminSecurity,
 } from '../lib/api';
@@ -69,6 +71,10 @@ export function AdminSecurityTab({
   const [showCurrentPw, setShowCurrentPw] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
   const [pwBusy, setPwBusy] = useState(false);
+  const [ownerHashInput, setOwnerHashInput] = useState('');
+  const [generatedHash, setGeneratedHash] = useState('');
+  const [copiedHash, setCopiedHash] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -243,6 +249,45 @@ export function AdminSecurityTab({
       setError(err instanceof Error ? err.message : 'Unable to change admin password.');
     } finally {
       setPwBusy(false);
+    }
+  }
+
+  async function handleGenerateOwnerHash(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const trimmed = ownerHashInput.trim();
+    if (trimmed.length < 6) {
+      setError('Enter at least 6 characters to generate your owner lock hash.');
+      return;
+    }
+    try {
+      const hash = await sha256Hex(trimmed);
+      setGeneratedHash(hash);
+      setOwnerHashInput('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to generate hash.');
+    }
+  }
+
+  async function handleCopySecretLink() {
+    const link = `${window.location.origin}/#owner-gate`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
+
+  async function handleCopyHash() {
+    if (!generatedHash) return;
+    try {
+      await navigator.clipboard.writeText(generatedHash);
+      setCopiedHash(true);
+      setTimeout(() => setCopiedHash(false), 2000);
+    } catch {
+      setCopiedHash(false);
     }
   }
 
@@ -525,13 +570,79 @@ export function AdminSecurityTab({
           </div>
         </div>
 
+        {/* Secret Owner Access & Vercel Lock Info */}
+        <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold text-slate-900">Secret Owner Panel Access (Hidden from Public)</p>
+              <p className="mt-0.5 text-slate-600">
+                Open privately via <span className="font-mono font-semibold text-slate-900">/#owner-gate</span>{' '}
+                or tap the footer copyright text <strong>5 times quickly</strong> (desktop:{' '}
+                <span className="font-mono">Ctrl+Shift+A</span>).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopySecretLink}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              <span>{copiedLink ? 'Link Copied' : 'Copy Secret Link'}</span>
+            </button>
+          </div>
+        </div>
+
         {usingEnv ? (
-          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
-            Your admin password is locked by the <span className="font-mono font-bold">ADMIN_PASSCODE</span>{' '}
-            environment secret. Only the project owner can change it in <strong>Settings → Secrets</strong>.
+          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+            Owner lock is active via <span className="font-mono font-bold">VITE_ADMIN_PASSWORD_HASH</span>.
+            No host or customer can create, reset, or change the admin password from any phone.
+            Only the website owner can update it in <strong>Vercel → Settings → Environment Variables</strong>.
           </div>
         ) : (
-          <form onSubmit={handleChangePassword} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-3 space-y-4">
+            <form onSubmit={handleGenerateOwnerHash} className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2.5">
+              <p className="text-xs font-semibold text-amber-950">
+                Lock Password on ALL Phones (Recommended for Vercel)
+              </p>
+              <p className="text-[11px] leading-relaxed text-amber-900">
+                Generate a secret SHA-256 hash of your owner password below, add{' '}
+                <span className="font-mono font-bold">VITE_ADMIN_PASSWORD_HASH</span> in{' '}
+                <strong>Vercel → Settings → Environment Variables</strong>, and redeploy. After
+                that, nobody else can set or change the admin password on their phone.
+              </p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={ownerHashInput}
+                  onChange={(e) => setOwnerHashInput(e.target.value)}
+                  placeholder="Type your secret owner password (min 6 chars)"
+                  className="h-10 flex-1 rounded-xl border border-amber-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                >
+                  Generate Lock Hash
+                </button>
+              </div>
+              {generatedHash && (
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-white px-2.5 py-2">
+                  <span className="min-w-0 flex-1 break-all font-mono text-[10px] text-slate-800">
+                    {generatedHash}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyHash}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    <Copy className="h-3 w-3" />
+                    <span>{copiedHash ? 'Copied' : 'Copy Hash'}</span>
+                  </button>
+                </div>
+              )}
+            </form>
+            <form onSubmit={handleChangePassword} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="admin-current-pw"
@@ -624,6 +735,7 @@ export function AdminSecurityTab({
               </button>
             </div>
           </form>
+          </div>
         )}
       </div>
 

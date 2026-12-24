@@ -18,8 +18,10 @@ import {
   VEHICLE_LABELS,
   VEHICLE_RATES,
   buildGoogleMapsUrl,
-  buildOpenPaytmAppUri,
+  buildPaytmIntentUri,
+  buildPaytmUri,
   buildStaticQrUri,
+  buildUpiUri,
   formatCurrency,
   formatDateTime,
   sanitizeInputText,
@@ -91,8 +93,15 @@ export function BookingModal({
   const estimatedTotal = VEHICLE_RATES[vehicleType] * hours;
   const isAndroid =
     typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+  const upiUri = activeBooking
+    ? buildUpiUri(activeBooking.totalAmount, activeBooking.slipId, UPI_PAYEE_NAME)
+    : `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
   const qrUpiUri = buildStaticQrUri(UPI_PAYEE_NAME);
-  const openPaytmHref = buildOpenPaytmAppUri(isAndroid);
+  const paytmHref = activeBooking
+    ? isAndroid
+      ? buildPaytmIntentUri(activeBooking.totalAmount, activeBooking.slipId, UPI_PAYEE_NAME)
+      : buildPaytmUri(activeBooking.totalAmount, activeBooking.slipId, UPI_PAYEE_NAME)
+    : buildPaytmUri(undefined, undefined, UPI_PAYEE_NAME);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -175,15 +184,6 @@ export function BookingModal({
     const ok = await copyTextSafe(UPI_MOBILE);
     setCopiedMobile(ok);
     if (ok) setTimeout(() => setCopiedMobile(false), 2200);
-  }
-
-  function handleCopyAndOpenPaytm() {
-    void copyTextSafe(UPI_MOBILE).then((ok) => {
-      if (ok) {
-        setCopiedMobile(true);
-        setTimeout(() => setCopiedMobile(false), 4000);
-      }
-    });
   }
 
   return (
@@ -535,110 +535,79 @@ export function BookingModal({
                 </div>
               </div>
 
-              {/* Simple Zero-Error Payment Section */}
+              {/* Direct Paytm / UPI Payment Section */}
               {activeBooking.paymentStatus === 'pending' ? (
-                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                  {/* Main Highlighted Pay by Number Card */}
-                  <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold text-blue-800">
-                          Pay to Mobile Number (No Error)
-                        </p>
-                        <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-wide text-slate-900">
-                          {UPI_MOBILE}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          Name: <span className="font-semibold text-slate-900">{UPI_PAYEE_NAME}</span>
-                        </p>
-                      </div>
-                      <div className="text-left sm:text-right">
-                        <p className="text-xs font-medium text-slate-500">Amount</p>
-                        <p className="font-mono text-2xl font-extrabold tabular-nums text-blue-800">
-                          {formatCurrency(activeBooking.totalAmount)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <button
-                        type="button"
-                        onClick={handleCopyMobile}
-                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-blue-700 bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition-colors hover:bg-blue-100 cursor-pointer"
-                      >
-                        {copiedMobile ? (
-                          <>
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-                            <span className="text-emerald-800">Number Copied!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-4 w-4 shrink-0" />
-                            <span>1. Copy Number</span>
-                          </>
-                        )}
-                      </button>
-
-                      <a
-                        href={openPaytmHref}
-                        target="_top"
-                        rel="noopener noreferrer"
-                        onClick={handleCopyAndOpenPaytm}
-                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-800"
-                      >
-                        <span>2. Copy &amp; Open Paytm</span>
-                        <ExternalLink className="h-4 w-4 shrink-0" />
-                      </a>
-                    </div>
-
-                    <ol className="mt-3.5 space-y-1 text-xs leading-relaxed text-slate-700">
-                      <li>
-                        <span className="font-bold text-slate-900">1.</span>{' '}
-                        <span className="font-semibold">Copy &amp; Open Paytm</span> dabayein.
-                      </li>
-                      <li>
-                        <span className="font-bold text-slate-900">2.</span> Paytm me{' '}
-                        <span className="font-semibold">To Mobile</span> khol kar{' '}
-                        <span className="font-mono font-bold">{UPI_MOBILE}</span> paste karein.
-                      </li>
-                      <li>
-                        <span className="font-bold text-slate-900">3.</span>{' '}
-                        <span className="font-mono font-bold">
-                          {formatCurrency(activeBooking.totalAmount)}
-                        </span>{' '}
-                        <span className="font-semibold">{UPI_PAYEE_NAME}</span> ko bhej dein (bina
-                        kisi alert ke).
-                      </li>
-                    </ol>
-                  </div>
-
-                  {/* Clean QR Scan Option */}
-                  <div className="flex flex-col items-center gap-4 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
+                <div className="grid grid-cols-1 items-center gap-5 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[auto_1fr] sm:p-5">
+                  <div className="flex flex-col items-center">
                     <UpiQrCode
                       value={qrUpiUri}
-                      size={148}
+                      size={172}
                       showDownload
                       downloadFileName={`parking-qr-${activeBooking.slipId}.png`}
                     />
-                    <div className="min-w-0 flex-1 space-y-2 text-center sm:text-left">
-                      <p className="text-sm font-bold text-slate-900">Ya QR Scan karke Pay karein</p>
-                      <p className="text-xs leading-relaxed text-slate-600">
-                        Dusre phone se seedha scan karein, ya <span className="font-semibold">Save QR</span>{' '}
-                        daba kar Paytm / GPay / PhonePe me Gallery se scan karein.
-                      </p>
-                      <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-                        <span className="text-xs text-slate-500">UPI:</span>
-                        <span className="font-mono text-xs font-bold text-slate-900">{UPI_ID}</span>
+                    <span className="mt-2 text-center text-xs text-slate-500">
+                      Scan with Paytm / GPay / PhonePe
+                    </span>
+                  </div>
+
+                  <div className="space-y-3.5">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500">Direct UPI ID</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-base font-bold text-slate-900">
+                          {UPI_ID}
+                        </span>
                         <button
                           type="button"
                           onClick={handleCopyUpi}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
                         >
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3.5 w-3.5" />
                           <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span>
+                          Mobile: <span className="font-mono font-semibold text-slate-800">{UPI_MOBILE}</span>{' '}
+                          ({UPI_PAYEE_NAME})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCopyMobile}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        >
+                          <Copy className="h-3 w-3" />
+                          <span>{copiedMobile ? 'Copied' : 'Copy No.'}</span>
+                        </button>
+                      </div>
                     </div>
+
+                    <div className="space-y-2.5">
+                      <a
+                        href={paytmHref}
+                        target="_top"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+                      >
+                        <span>Pay Now via Paytm App ({formatCurrency(activeBooking.totalAmount)})</span>
+                        <ExternalLink className="h-4 w-4 shrink-0" />
+                      </a>
+
+                      <a
+                        href={upiUri}
+                        target="_top"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                      >
+                        <span>Pay via GPay / PhonePe / Other UPI</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    </div>
+
+                    <p className="text-[11px] leading-relaxed text-slate-500">
+                      Paytm me alert aaye toh <span className="font-mono font-semibold text-slate-700">{UPI_MOBILE}</span>{' '}
+                      copy karke ya <span className="font-semibold text-slate-700">Save QR</span> se pay karein.
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -661,15 +630,17 @@ export function BookingModal({
                 </div>
               )}
 
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
-                >
-                  Done
-                </button>
-              </div>
+              {activeBooking.paymentStatus === 'paid' && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

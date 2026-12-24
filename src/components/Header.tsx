@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MoreVertical, ShieldCheck, Store, TicketCheck } from 'lucide-react';
+import { MoreVertical, Store, TicketCheck } from 'lucide-react';
 import { sanitizeUrlForDisplay, type BrandSettings } from '../types';
 
 interface HeaderProps {
@@ -7,7 +7,6 @@ interface HeaderProps {
   activeBookingCount: number;
   onOpenMyBookings: () => void;
   onOpenHostPortal: () => void;
-  onOpenAdminPanel: () => void;
   onGoHome: () => void;
 }
 
@@ -16,7 +15,6 @@ export function Header({
   activeBookingCount,
   onOpenMyBookings,
   onOpenHostPortal,
-  onOpenAdminPanel,
   onGoHome,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -117,19 +115,6 @@ export function Header({
                 >
                   <Store className="h-4 w-4 shrink-0 text-blue-700" />
                   <span className="whitespace-nowrap">Register Host / Login</span>
-                </button>
-                <div className="my-1 border-t border-slate-100" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenAdminPanel();
-                  }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 cursor-pointer"
-                >
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-slate-700" />
-                  <span className="whitespace-nowrap">Admin Lock Panel</span>
                 </button>
               </div>
             )}

@@ -90,6 +90,7 @@ export default function App() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const secretTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
 
   const refreshPublicState = useCallback(async () => {
     try {
@@ -134,6 +135,45 @@ export default function App() {
     window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
   }, []);
+
+  // Secret owner-only access: #owner-gate URL hash, ?panel=owner-gate, or Ctrl/Cmd+Shift+A
+  useEffect(() => {
+    const checkSecretRoute = () => {
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#owner-gate' || params.get('panel') === 'owner-gate') {
+        setAdminPanelOpen(true);
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setAdminPanelOpen(true);
+      }
+    };
+    checkSecretRoute();
+    window.addEventListener('hashchange', checkSecretRoute);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', checkSecretRoute);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  function handleSecretFooterTap() {
+    const now = Date.now();
+    if (now - secretTapRef.current.lastAt > 2500) {
+      secretTapRef.current = { count: 1, lastAt: now };
+      return;
+    }
+    const nextCount = secretTapRef.current.count + 1;
+    secretTapRef.current = { count: nextCount, lastAt: now };
+    if (nextCount >= 5) {
+      secretTapRef.current = { count: 0, lastAt: 0 };
+      setAdminPanelOpen(true);
+    }
+  }
 
   const filteredParkings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -191,7 +231,6 @@ export default function App() {
         activeBookingCount={activeCustomerBookingCount}
         onOpenMyBookings={() => setMyBookingsOpen(true)}
         onOpenHostPortal={() => setHostPortalOpen(true)}
-        onOpenAdminPanel={() => setAdminPanelOpen(true)}
         onGoHome={() => {
           setBookingParking(null);
           setViewingSlip(null);
@@ -522,7 +561,7 @@ export default function App() {
                 while {brand.companyName} deducts a flat 25% platform commission to cover digital
                 booking slips, payment routing, listing management, and 24/7 customer support. Host
                 bank details (account holder name, account number, and IFSC) are kept strictly
-                private and accessible only to that host and the password-protected Admin Panel.
+                private and accessible only to that host and the website owner.
               </p>
             </div>
 
@@ -559,13 +598,28 @@ export default function App() {
                 .
               </p>
             </div>
+
+            <div className="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+              <h3 className="font-display text-base font-bold text-slate-900">
+                7. Vehicle Safety, Valuables &amp; Liability
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                {brand.companyName} is not responsible for any valuable or important items left
+                inside parked vehicles, nor for any dent, scratch, damage, or theft involving a
+                parked vehicle. Owners are advised to lock their vehicles properly and carry all
+                valuables with them.
+              </p>
+            </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <p>
+          <p
+            onClick={handleSecretFooterTap}
+            className="select-none"
+          >
             © {new Date().getFullYear()} {brand.companyName}. All rights reserved.
           </p>
           <div className="flex items-center gap-4">

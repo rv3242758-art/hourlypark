@@ -28,6 +28,10 @@ import {
 
 const DB_STORAGE_KEY = 'hp_local_db_v1';
 const APP_BOOT_TIME = Date.now();
+const ENV_ADMIN_PASSWORD_HASH = (import.meta.env.VITE_ADMIN_PASSWORD_HASH || '')
+  .trim()
+  .toLowerCase();
+const HAS_ENV_ADMIN_LOCK = /^[a-f0-9]{64}$/.test(ENV_ADMIN_PASSWORD_HASH);
 
 interface StoredHost {
   id: string;
@@ -134,12 +138,19 @@ function generateSlipId(existing: BookingRecord[]): string {
   return `HP-${String(Date.now()).slice(-6)}`;
 }
 
+export async function sha256Hex(value: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const encoded = new TextEncoder().encode(value);
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  throw createApiError('Secure hashing requires HTTPS or localhost.', 400);
+}
+
 async function hashPasswordWithSalt(password: string, salt: string): Promise<string> {
   const input = `${salt}:${password}`;
   if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const encoded = new TextEncoder().encode(input);
-    const digest = await crypto.subtle.digest('SHA-256', encoded);
-    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    return sha256Hex(input);
   }
   // Lightweight deterministic fallback for non-HTTPS contexts where crypto.subtle is unavailable
   let h1 = 0xdeadbeef ^ input.length;
@@ -1041,13 +1052,19 @@ export async function fetchAdminStatus(
   const db = readDb();
   const entry = token ? sessions.get(token) : undefined;
   return {
-    configured: Boolean(db.adminPasswordHash && db.adminPasswordSalt),
-    usingEnv: false,
+    configured: HAS_ENV_ADMIN_LOCK || Boolean(db.adminPasswordHash && db.adminPasswordSalt),
+    usingEnv: HAS_ENV_ADMIN_LOCK,
     authenticated: Boolean(entry && entry.role === 'admin'),
   };
 }
 
 export async function setupAdminPassword(password: string): Promise<{ token: string }> {
+  if (HAS_ENV_ADMIN_LOCK) {
+    throw createApiError(
+      'Admin password is permanently locked by the website owner. Nobody can create or reset it here.',
+      403
+    );
+  }
   const db = readDb();
   if (db.adminPasswordHash && db.adminPasswordSalt) {
     throw createApiError('Admin password is already configured. Please unlock with your password.', 409);
@@ -1067,6 +1084,18 @@ export async function setupAdminPassword(password: string): Promise<{ token: str
 
 export async function loginAdmin(password: string): Promise<{ token: string }> {
   const db = readDb();
+  if (HAS_ENV_ADMIN_LOCK) {
+    const candidateEnv = await sha256Hex(String(password || '').trim());
+    if (candidateEnv !== ENV_ADMIN_PASSWORD_HASH) {
+      logEvent(db, 'auth_failure', 'Failed owner admin login attempt.');
+      writeDb(db);
+      throw createApiError('Incorrect owner password.', 401);
+    }
+    logEvent(db, 'admin_login', 'Secret Owner Panel unlocked.');
+    writeDb(db);
+    return { token: createSession('admin') };
+  }
+
   if (!db.adminPasswordHash || !db.adminPasswordSalt) {
     throw createApiError('Admin password is not configured yet.', 409, { needsSetup: true });
   }
@@ -1092,6 +1121,12 @@ export async function changeAdminPassword(
   payload: { currentPassword: string; newPassword: string; confirmPassword: string }
 ): Promise<{ ok: boolean; token: string; revokedAdminSessions: number }> {
   requireAdminSession(token);
+  if (HAS_ENV_ADMIN_LOCK) {
+    throw createApiError(
+      'Password is locked by VITE_ADMIN_PASSWORD_HASH. Only the website owner can update it in Vercel Settings.',
+      403
+    );
+  }
   const db = readDb();
   if (!db.adminPasswordHash || !db.adminPasswordSalt) {
     throw createApiError('Admin password is not configured yet.', 400);
