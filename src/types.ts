@@ -15,6 +15,8 @@ export const VEHICLE_LABELS: Record<VehicleType, string> = {
 export const PLATFORM_COMMISSION_RATE = 0.25;
 export const HOST_PAYOUT_RATE = 0.75;
 export const UPI_ID = '7048967651@sbi';
+export const UPI_MOBILE = '7048967651';
+export const UPI_PAYEE_NAME = 'Rahul Verma';
 export const WHATSAPP_URL = 'https://wa.me/917048967651';
 
 export interface BrandSettings {
@@ -213,35 +215,51 @@ export interface AdminDashboardData {
 function buildUpiParams(
   amount?: number,
   slipId?: string,
-  companyName = 'Hourly Parking'
+  payeeName = UPI_PAYEE_NAME,
+  includeNote = false
 ): URLSearchParams {
   const params = new URLSearchParams();
   params.set('pa', UPI_ID);
-  params.set('pn', companyName.slice(0, 40) || 'Hourly Parking');
+  params.set('pn', payeeName.slice(0, 40) || UPI_PAYEE_NAME);
   if (typeof amount === 'number' && amount > 0) {
     params.set('am', String(Math.round(amount)));
   }
-  if (slipId) {
+  if (includeNote && slipId) {
     params.set('tn', `Parking ${slipId}`);
   }
   params.set('cu', 'INR');
   return params;
 }
 
-export function buildUpiUri(amount?: number, slipId?: string, companyName = 'Hourly Parking'): string {
-  return `upi://pay?${buildUpiParams(amount, slipId, companyName).toString()}`;
+export function buildStaticQrUri(payeeName = UPI_PAYEE_NAME): string {
+  const params = new URLSearchParams();
+  params.set('pa', UPI_ID);
+  params.set('pn', payeeName.slice(0, 40) || UPI_PAYEE_NAME);
+  params.set('cu', 'INR');
+  return `upi://pay?${params.toString()}`;
 }
 
-export function buildPaytmUri(amount?: number, slipId?: string, companyName = 'Hourly Parking'): string {
-  return `paytmmp://pay?${buildUpiParams(amount, slipId, companyName).toString()}`;
+export function buildOpenPaytmAppUri(isAndroid: boolean): string {
+  if (isAndroid) {
+    return 'intent://#Intent;scheme=paytmmp;package=net.one97.paytm;S.browser_fallback_url=https%3A%2F%2Fpaytm.com;end';
+  }
+  return 'paytmmp://';
+}
+
+export function buildUpiUri(amount?: number, slipId?: string, payeeName = UPI_PAYEE_NAME): string {
+  return `upi://pay?${buildUpiParams(amount, slipId, payeeName, false).toString()}`;
+}
+
+export function buildPaytmUri(amount?: number, slipId?: string, payeeName = UPI_PAYEE_NAME): string {
+  return `paytmmp://pay?${buildUpiParams(amount, slipId, payeeName, false).toString()}`;
 }
 
 export function buildPaytmIntentUri(
   amount?: number,
   slipId?: string,
-  companyName = 'Hourly Parking'
+  payeeName = UPI_PAYEE_NAME
 ): string {
-  const params = buildUpiParams(amount, slipId, companyName).toString();
+  const params = buildUpiParams(amount, slipId, payeeName, false).toString();
   const fallback = `upi://pay?${params}`;
   return `intent://pay?${params}#Intent;scheme=upi;package=net.one97.paytm;S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
 }
