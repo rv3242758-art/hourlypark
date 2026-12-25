@@ -284,7 +284,7 @@ export function buildPaytmIntentUri(
 ): string {
   const query = buildUpiQueryString(amount, slipId, payeeName, false);
   const fallback = encodeURIComponent(getSafeBrowserFallbackUrl());
-  return `intent://pay?${query}#Intent;scheme=upi;package=net.one97.paytm;S.browser_fallback_url=${fallback};end`;
+  return `intent://pay?${query}#Intent;scheme=paytmmp;package=net.one97.paytm;S.browser_fallback_url=${fallback};end`;
 }
 
 export function formatCurrency(amount: number): string {
